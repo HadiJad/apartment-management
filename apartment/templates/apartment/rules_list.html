@@ -1,0 +1,43 @@
+<div class="card border-0 shadow-lg" style="background-color: #1e1e1e; border-radius: 16px; color: #e0e0e0;">
+    <div class="card-body p-4">
+        <h3 class="text-center fw-bold text-primary mb-4">
+            <i class="fas fa-building ms-2"></i> اطلاعیه و قوانین {{ building_name }}
+        </h3>
+        
+        <p class="lead text-center">همسایگان عزیز و گرامی</p>
+        <p class="text-justify mb-4">
+            با عرض سلام و احترام، امیدواریم که در پناه ایزد منان، روزهای سرشار از آرامشی را سپری کنید. 
+            ساختمان ما، خانه مشترک همه ماست و تداومِ این «آرامش»، در گرو همکاری و توجهِ تک‌تک ما به حقوق یکدیگر است. برای حفظ نظم، رعایت بهداشت و ارتقای کیفیت زندگی در ساختمان، از شما خواهشمندیم نسبت به اجرای موارد زیر که در راستای بهبود شرایط ساختمان تدوین شده است، اهتمام ویژه‌ای داشته باشید:
+        </p>
+
+        <ul class="list-unstyled">
+            <li class="mb-3"><i class="fas fa-volume-mute text-warning ms-2"></i> <strong>۱. آرامش صوتی:</strong> از بلند صحبت کردن در راهروها و حیاط، به‌ویژه در ساعات استراحت، جداً پرهیز نمایید تا سکون و آرامش همسایگان حفظ شود.</li>
+            <li class="mb-3"><i class="fas fa-trash-alt text-warning ms-2"></i> <strong>۲. مدیریت پسماند:</strong> هنگام حمل زباله، جهت جلوگیری از نشت شیرابه در راهرو، پیلوت و حیاط، حتماً از سطل یا دو لایه پلاستیک ضخیم استفاده کنید.</li>
+            <li class="mb-3"><i class="fas fa-door-closed text-warning ms-2"></i> <strong>۳. حفظ حریم:</strong> هنگام ورود و خروج از واحد و ساختمان، درب‌ها را به آرامی ببندید تا از ایجاد صداهای مزاحم جلوگیری شود.</li>
+            <li class="mb-3"><i class="fas fa-car text-warning ms-2"></i> <strong>۴. احترام به فضای مشاع:</strong> در صورت نیاز به توقف یا پارک موقت در فضای پیلوت/حیاط، حتماً پیش از آن با مالکِ خودروی دیگر هماهنگ کنید تا از سد معبر و بروز کدورت جلوگیری شود.</li>
+            <li class="mb-3"><i class="fas fa-broom text-warning ms-2"></i> <strong>۵. پاکیزگی محیط:</strong> حفظ زیبایی و نظافت راهروها و حیاط، بازتابی از شخصیت والای ساکنین است. بیایید در کنار هم در این راه کوشا باشیم.</li>
+            <li class="mb-3"><i class="fas fa-tools text-warning ms-2"></i> <strong>۶. مدیریت پشت‌بام:</strong> سرویس‌کاران کولر ملزم هستند ضایعات تعمیر شده و پوشال‌های قدیمی را بلافاصله پس از اتمام کار از پشت‌بام خارج و از ساختمان دور کنند. لطفاً بر این مورد نظارت داشته باشید.</li>
+            <li class="mb-3"><i class="fas fa-tint text-warning ms-2"></i> <strong>۷. بهینه‌سازی مصرف:</strong> استفاده از آب مشاع برای شستشوی خودرو یا وسایل شخصی، برخلاف حقوق دیگران است؛ لطفاً از این کار خودداری نمایید.</li>
+            <li class="mb-3"><i class="fas fa-bolt text-warning ms-2"></i> <strong>۸. صرفه‌جویی در انرژی:</strong> با توجه به هزینه‌های جمعی، خواهشمندیم در مصرف آب‌گرم مشاع، نهایت دقت و صرفه‌جویی را به عمل آورید. جهت شستشوی لباس حتما از ماشین لباسشویی و متصل به آب سرد استفاده گردد.</li>
+            <li class="mb-3"><i class="fas fa-hand-holding-usd text-success ms-2"></i> <strong>۹. مسئولیت‌پذیری مالی:</strong> پرداخت به‌موقع شارژ ساختمان، هزینه‌های نظافت، قبوض مشاع و تعمیرات، تضمین‌کننده بقای خدمات و کیفیت زندگی در ساختمان ماست.</li>
+        </ul>
+
+        <p class="mt-4 text-center fw-bold">
+            همسایگان محترم، رعایت این اصول نه تنها از بروز مشکلات احتمالی جلوگیری میکند، بلکه بستری شایسته برای آرامش خانوادههایمان فراهم میآورد. پیشاپیش از صبر، همکاری و درک بالای شما سپاسگزاریم.
+        </p>
+
+        {% if building_card_number %}
+        <div class="alert alert-info mt-4 text-center" style="background-color: #0d47a1; border: none; color: white;">
+            <strong>شماره کارت جهت واریز هزینه‌های ساختمان:</strong><br>
+            <span class="fs-4 fw-bold" dir="ltr">{{ building_card_number }}</span>
+            {% if building_card_owner %}<br>{{ building_card_owner }}{% endif %}
+        </div>
+        {% else %}
+        <div class="alert alert-warning mt-4 text-center" role="alert">
+            شماره کارت واریز هزینه‌های ساختمان هنوز تنظیم نشده است.
+            مدیر سیستم می‌تواند آن را در فایل <code dir="ltr">.env</code> تنظیم کند.
+        </div>
+        {% endif %}
+
+    </div>
+</div>

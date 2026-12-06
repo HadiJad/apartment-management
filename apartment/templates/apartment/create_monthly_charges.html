@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="text-white">
+        <h2 class="fw-bold mb-1" style="font-size: 1.6rem;">ایجاد شارژ ماهانه</h2>
+        <p class="text-muted small mb-0">برای تمام واحدها، شارژ یک ماه مشخص را ایجاد کنید.</p>
+    </div>
+    <a href="{% url 'apartment:monthly_charge_list' %}" class="btn btn-outline-secondary" style="border-radius:10px;font-size:0.85rem;border-color:#444;color:#aaa;">
+        <i class="fas fa-arrow-right ms-1"></i> بازگشت به لیست شارژها
+    </a>
+</div>
+<div class="card shadow-lg mx-auto" style="background-color:#1e1e1e;border:1px solid #333;border-radius:20px;max-width:600px;">
+    <div class="card-body p-4 p-md-5">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="form-label text-muted small mb-2">سال</label>
+                    <input type="number" name="year" class="form-control custom-input" value="{{ current_year }}" required min="1400" max="1500">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small mb-2">ماه</label>
+                    <input type="number" name="month" class="form-control custom-input" value="{{ current_month }}" required min="1" max="12">
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-muted small mb-2">مبلغ شارژ (ریال) - اختیاری</label>
+                    <input type="text" name="charge_amount" class="form-control custom-input" placeholder="در صورت خالی بودن، مبلغ پیش‌فرض هر واحد استفاده می‌شود">
+                    <small class="text-muted">در صورتی که مبلغ را وارد نکنید، از مقدار `monthly_charge` هر واحد استفاده می‌شود.</small>
+                </div>
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-success w-100" style="border-radius:12px;font-weight:bold;">
+                        <i class="fas fa-plus-circle ms-2"></i> ایجاد شارژ ماهانه
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

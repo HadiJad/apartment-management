@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="container-fluid" style="direction: rtl; background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
+    
+    {% if user.is_superuser %}
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-white mb-0">داشبورد مدیریت</h2>
+<!--            <span class="badge bg-secondary bg-opacity-25 text-white p-2" style="font-size: 0.9rem; border-radius: 8px;">امروز: {{ today_date }}</span> -->
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="card p-3 border-0 shadow-lg" style="background-color: #1e1e1e; border-radius: 16px;">
+                    <p class="text-muted mb-1 small">تعداد واحدها</p>
+                    <h4 class="fw-bold text-white">{{ total_units }} واحد</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-0 shadow-lg" style="background-color: #1e1e1e; border-radius: 16px;">
+                    <p class="text-muted mb-1 small">تعداد ساکنین</p>
+                    <h4 class="fw-bold text-white">{{ total_residents }} نفر</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-0 shadow-lg" style="background-color: #1e1e1e; border-radius: 16px;">
+                    <p class="text-muted mb-1 small">مجموع بدهی واحدها</p>
+                    <h4 class="fw-bold text-danger">{{ total_debt|intcomma }} ریال</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-0 shadow-lg" style="background-color: #1e1e1e; border-radius: 16px;">
+                    <p class="text-muted mb-1 small">موجودی صندوق</p>
+                    <h4 class="fw-bold text-success">{{ total_balance|intcomma }} ریال</h4>
+                </div>
+            </div>
+        </div>
+    {% else %}
+
+        <div class="mt-4">
+	{% include 'apartment/rules_list.html' %}
+	</div>
+        
+    {% endif %}
+
+</div>
+{% endblock %}

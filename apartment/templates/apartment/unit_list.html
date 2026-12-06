@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container-fluid" style="direction: rtl; background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-white mb-0">مدیریت واحدها</h2>
+            <small class="text-muted">{{ units.count }} واحد ثبت شده</small>
+        </div>
+        <div>
+            <a href="{% url 'apartment:unit_create' %}" class="btn d-inline-flex align-items-center" style="background-color: #198754; color: white; border-radius: 8px; padding: 10px 20px;">
+                <i class="fas fa-plus-circle me-1"></i> افزودن واحد جدید
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-lg" style="background-color: #1e1e1e; border: 1px solid #333; border-radius: 15px; overflow: hidden;">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0" style="text-align: center; vertical-align: middle; --bs-table-bg: transparent;">
+                <thead>
+                    <tr class="text-muted small" style="border-bottom: 2px solid #333; background-color: rgba(255,255,255, 0.02);">
+                        <th class="py-3">شماره واحد</th>
+                        <th class="py-3">نام ساکن</th>
+                        <th class="py-3">نام ساکن</th>
+                        <th class="py-3">تعداد نفرات</th>
+                        <th class="py-3">متراژ</th>
+                        <th class="py-3">بدهی فعلی</th>
+                        <th class="py-3">وضعیت</th>
+                        <th class="py-3">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for unit in units %}
+                    <tr style="border-bottom: 1px solid #2a2a2a;">
+                        <td class="fw-bold text-white">{{ unit.unit_number }}</td>
+			<td>
+			<div class="fw-bold text-white">{{ unit.first_name }} {{ unit.last_name }}</div>
+			<td>
+				<div class="mt-1">
+			        {% if unit.resident_type == 'owner' %}
+			            <span class="badge bg-primary-subtle text-primary px-2" style="font-size: 0.7rem;">مالک</span>
+			        {% elif unit.resident_type == 'tenant' %}
+			            <span class="badge bg-info-subtle text-info px-2" style="font-size: 0.7rem;">مستأجر</span>
+			        {% else %}
+			            <span class="badge bg-secondary-subtle text-secondary px-2" style="font-size: 0.7rem;">خالی از سکنه</span>
+			        {% endif %}
+			        </div>
+			</td>
+                        <td>{{ unit.family_members_count }}</td>
+                        <td>{{ unit.area }}</td>
+                        <td class="fw-bold {% if unit.debt > 0 %}text-danger-custom{% else %}text-success-custom{% endif %}">
+			{{unit.debt|default:0|floatformat:0|intcomma }}
+			</td>
+                        <td>
+                            {% if unit.debt > 0 %}
+                                <span class="badge badge-danger-custom px-3 py-2">بدهکار</span>
+                            {% else %}
+                                <span class="badge badge-success-custom px-3 py-2">تسویه</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a href="{% url 'apartment:unit_update' unit.pk %}" class="btn btn-sm text-warning">
+                                    <i class="fas fa-edit"></i> ویرایش
+                                </a>
+                                <form action="{% url 'apartment:unit_delete' unit.pk %}" method="post" 
+                                      onsubmit="return confirm('آیا از حذف این واحد اطمینان دارید؟');" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm text-danger border-0 bg-transparent">
+                                        <i class="fas fa-trash"></i> حذف
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="py-5 text-muted">واحدی برای نمایش یافت نشد.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-danger-custom { color: #ff6b6b !important; }
+    .text-success-custom { color: #2ecc71 !important; }
+    .badge-danger-custom { background-color: rgba(231, 76, 60, 0.15) !important; color: #ff6b6b !important; }
+    .badge-success-custom { background-color: rgba(46, 204, 113, 0.15) !important; color: #2ecc71 !important; }
+    .table-hover tbody tr:hover { background-color: rgba(255, 255, 255, 0.02) !important; }
+</style>
+{% endblock %}

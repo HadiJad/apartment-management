@@ -1,0 +1,8 @@
+# Production / runtime dependencies
+# Python 3.12+ is required (tested on Python 3.14).
+Django==6.0.6
+jdatetime==6.1.1
+python-dateutil==4.0.0
+Pillow==13.0.0
+gunicorn==27.0.1
+tzdata==2026.6

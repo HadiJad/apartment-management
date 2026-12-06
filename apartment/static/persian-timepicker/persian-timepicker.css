@@ -1,0 +1,213 @@
+/* ============================================================
+   Persian Time Picker — ساعت‌گزین فارسی (سبک مکانیکی/ساعتی — ۲۴ ساعته)
+   مینیمال و روشن | فونت: Vazirmatn (باندل‌شده در پوشه fonts/)
+   حلقه بیرونی: دقیقه ۰۰ تا ۵۹ | حلقه میانی: ساعت ۰۰ تا ۲۳ (بدون ق.ظ/ب.ظ)
+   ============================================================ */
+
+/* ---- فونت وزیرمتن (مسیر نسبی نسبت به همین فایل CSS) ---- */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("fonts/Vazirmatn-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ---- ظرف پاپ‌آپ (حالت اتصال به اینپوت) ---- */
+.ptp-pop {
+  position: absolute;
+  z-index: 9999;
+}
+
+/* ---- بدنه پیکر ---- */
+.ptp {
+  --ptp-size: 340px;
+  --ptp-accent: #0d9488;
+  --ptp-accent-soft: rgba(13, 148, 136, 0.14);
+  --ptp-ink: #1e293b;
+  --ptp-sub: #64748b;
+  --ptp-faint: #cbd5e1;
+  --ptp-line: #e5e9f0;
+  --ptp-field: #f1f5f9;
+
+  direction: rtl;
+  width: calc(var(--ptp-size) + 32px);
+  padding: 18px 16px 12px;
+  background: #ffffff;
+  border: 1px solid var(--ptp-line);
+  border-radius: 24px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.10);
+  font-family: "Vazirmatn", "Vazir", Tahoma, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  box-sizing: border-box;
+}
+.ptp *,
+.ptp *::before,
+.ptp *::after {
+  box-sizing: border-box;
+  font-family: inherit;
+}
+.ptp button:focus-visible {
+  outline: 2px solid var(--ptp-accent);
+  outline-offset: 2px;
+}
+
+/* ---- نوار بالا: نمایش دیجیتال ۲۴ ساعته ---- */
+.ptp__top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ptp__digital {
+  border: 0;
+  background: var(--ptp-field);
+  border-radius: 14px;
+  padding: 8px 22px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ptp-ink);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+}
+
+/* ---- صفحه ساعت ---- */
+.ptp__dial {
+  position: relative;
+  width: var(--ptp-size);
+  height: var(--ptp-size);
+  margin: 0 auto;
+}
+.ptp__face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fbfcfe;
+  border: 1px solid var(--ptp-line);
+  box-shadow: inset 0 0 0 6px #f4f6f9;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* ---- عددهای روی صفحه ---- */
+.ptp__item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+/* دقیقه‌های غیر مضرب ۵ (ردیف ریز دقیقه) */
+.ptp__item--min {
+  width: 17px;
+  height: 17px;
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--ptp-faint);
+}
+.ptp__item--min:hover { color: var(--ptp-accent); }
+/* دقیقه‌های مضرب ۵ */
+.ptp__item--min5 {
+  width: 27px;
+  height: 27px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ptp-sub);
+}
+.ptp__item--min5:hover {
+  background: var(--ptp-accent-soft);
+  color: var(--ptp-accent);
+}
+/* ساعت‌ها (حلقه میانی — ۲۴ عدد) */
+.ptp__item--hr {
+  width: 26px;
+  height: 26px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ptp-ink);
+}
+.ptp__item--hr:hover {
+  background: var(--ptp-accent-soft);
+  color: var(--ptp-accent);
+}
+/* حالت انتخاب‌شده */
+.ptp__item.is-selected {
+  background: var(--ptp-accent);
+  color: #fff;
+  width: 26px;
+  height: 26px;
+  font-size: 12.5px;
+}
+.ptp__item--hr.is-selected {
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+}
+
+/* ---- عقربه انتخابگر ---- */
+.ptp__hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 2.5px;
+  margin-left: -1.25px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #475569, #94a3b8);
+  transform-origin: 50% 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.ptp__knob {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ptp-accent);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.45), 0 0 0 1px var(--ptp-line);
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: none;
+}
+.ptp__center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #475569;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--ptp-line);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* ---- موبایل ---- */
+@media (max-width: 420px) {
+  .ptp { --ptp-size: 300px; }
+}

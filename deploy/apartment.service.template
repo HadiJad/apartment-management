@@ -1,0 +1,33 @@
+[Unit]
+Description=Apartment Management (Django + Gunicorn)
+Documentation=https://github.com/HadiJad/apartment-management
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__APP_USER__
+Group=__APP_USER__
+WorkingDirectory=__APP_DIR__/app
+ExecStart=__APP_DIR__/venv/bin/gunicorn --config __APP_DIR__/app/deploy/gunicorn.conf.py Project_apartment_management.wsgi:application
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# Privacy: only the service user can read the database and uploads.
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=__APP_DIR__/app/db.sqlite3 __APP_DIR__/app/media
+
+# Basic hardening
+LimitNOFILE=65535
+# Environment defaults; real secrets live in __APP_DIR__/app/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=GUNICORN_BIND=127.0.0.1:__PORT__
+
+[Install]
+WantedBy=multi-user.target

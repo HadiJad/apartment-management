@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+{% load jalali_tags %}
+
+{% block content %}
+<div class="container-fluid" style="direction: rtl; background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-white mb-0">مدیریت تراکنش‌ها</h2>
+            <small class="text-muted">{{ transactions.count }} تراکنش ثبت شده</small>
+        </div>
+        
+        <div>
+            <a href="{% url 'apartment:transaction_create' %}" class="btn d-inline-flex align-items-center" style="background-color: #198754; color: white; border-radius: 8px; padding: 10px 20px; white-space: nowrap;">
+                <i class="fas fa-plus-circle me-1"></i> افزودن تراکنش
+            </a>
+        </div>
+    </div>
+
+    <form method="get" class="row g-3 mb-4 p-3 rounded shadow-lg" style="background:#1e1e1e; border:1px solid #333;">
+
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <label class="form-label small text-muted">واحد</label>
+            <select name="unit" class="form-select custom-input">
+                <option value="">همه</option>
+                {% for unit in units %}
+                    <option value="{{ unit.id }}"
+                        {% if filters.unit == unit.id|stringformat:"s" %}selected{% endif %}>
+                        واحد {{ unit.unit_number }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <label class="form-label small text-muted">نوع</label>
+            <select name="transaction_type" class="form-select custom-input">
+                <option value="">همه</option>
+                {% for key,value in transaction_types %}
+                    <option value="{{ key }}"
+                        {% if filters.transaction_type == key %}selected{% endif %}>
+                        {{ value }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <label class="form-label small text-muted">حداقل مبلغ</label>
+            <input type="number" name="min_amount" class="form-control custom-input"
+                   value="{{ filters.min_amount }}">
+        </div>
+
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <label class="form-label small text-muted">حداکثر مبلغ</label>
+            <input type="number" name="max_amount" class="form-control custom-input"
+                   value="{{ filters.max_amount }}">
+        </div>
+
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <label class="form-label small text-muted">از تاریخ (شمسی)</label>
+            <input type="text" id="startDate" name="start_date"
+                   class="form-control custom-input"
+                   value="{{ filters.start_date|default:'' }}" autocomplete="off">
+        </div>
+
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <label class="form-label small text-muted">تا تاریخ (شمسی)</label>
+            <input type="text" id="endDate" name="end_date"
+                   class="form-control custom-input"
+                   value="{{ filters.end_date|default:'' }}" autocomplete="off">
+        </div>
+
+        <div class="col-12 text-end d-flex flex-wrap justify-content-end gap-2 mt-3">
+            <button type="submit" class="btn btn-success px-4 flex-grow-1 flex-sm-grow-0">
+                اعمال فیلتر
+            </button>
+
+            <button type="button" onclick="clearAllFilters()" class="btn btn-outline-light flex-grow-1 flex-sm-grow-0">
+                حذف فیلتر
+            </button>
+
+            <button type="button" onclick="printReport()" class="btn btn-outline-primary px-4 flex-grow-1 flex-sm-grow-0">
+                <i class="fas fa-print"></i> چاپ (PDF)
+            </button>
+        </div>
+    </form>
+
+    <div class="card shadow-lg" style="background-color: #1e1e1e; border: 1px solid #333; border-radius: 15px; overflow: hidden;">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0" style="text-align: center; vertical-align: middle; --bs-table-bg: transparent;">
+                <thead>
+                    <tr class="text-muted small" style="border-bottom: 2px solid #333; background-color: rgba(255,255,255, 0.02);">
+                        <th class="py-3">ردیف</th>
+                        <th class="py-3">واحد</th>
+                        <th class="py-3">نوع تراکنش</th>
+                        <th class="py-3">مبلغ (ریال)</th>
+                        <th class="py-3">شماره پیگیری</th>
+                        <th class="py-3">تاریخ</th>
+                        <th class="py-3">ساعت</th>
+                        <th class="py-3">رسید</th>
+                        <th class="py-3">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions %}
+                    <tr style="border-bottom: 1px solid #2a2a2a;">
+                        <td>{{ forloop.counter }}</td>
+                        <td class="fw-bold text-white">واحد {{ transaction.unit.unit_number }}</td>
+                        <td>
+                            <span class="badge bg-info-subtle text-info px-3 py-2">
+                                {{ transaction.get_transaction_type_display }}
+                            </span>
+                        </td>
+                        <td class="text-success fw-bold" style="font-size: 1.05rem;">{{ transaction.amount|intcomma }}</td>
+                        <td class="text-info font-monospace small" style="direction: ltr;">{{ transaction.tracking_code|default:"-" }}</td>
+                        <td class="text-light">{{ transaction.transaction_date|to_jalali }}</td>
+                        <td class="text-muted">{{ transaction.transaction_time|time:"H:i:s" }}</td>
+                        <td>
+                            {% if transaction.receipt_image %}
+                                <a href="{{ transaction.receipt_image.url }}" target="_blank" class="btn btn-sm btn-outline-light" style="border-color: #444;">
+                                    <i class="fas fa-image text-info"></i> مشاهده
+                                </a>
+                            {% else %}
+                                <span class="text-muted small">بدون تصویر</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-1">
+                                <a href="{% url 'apartment:transaction_update' transaction.pk %}" class="btn btn-sm text-warning">
+                                    <i class="fas fa-edit"></i> ویرایش
+                                </a>
+				{% if user.is_superuser %}
+                                <form action="{% url 'apartment:transaction_delete' transaction.pk %}" 
+                                      method="post" style="display:inline;" 
+                                      onsubmit="return confirm('آیا از حذف این تراکنش اطمینان دارید؟');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm text-danger border-0 bg-transparent">
+                                        <i class="fas fa-trash"></i> حذف
+                                    </button>
+                                </form>
+				{% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="py-5 text-muted">هیچ تراکنشی یافت نشد.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<br>
+
+<style>
+    .custom-input {
+        background-color: #252525 !important;
+        border: 1px solid #444 !important;
+        color: #fff !important;
+    }
+    .custom-input:focus {
+        background-color: #2d2d2d !important;
+        border-color: #198754 !important;
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25) !important;
+    }
+    .custom-input option {
+        background-color: #1e1e1e !important;
+        color: #fff !important;
+    }
+    .table-hover tbody tr:hover {
+        background-color: rgba(255, 255, 255, 0.02) !important;
+    }
+    .bg-info-subtle { background-color: rgba(13, 202, 240, 0.15) !important; }
+    
+    @media (max-width: 575.98px) {
+        .w-sm-auto { width: 100% !important; }
+    }
+</style>
+
+<script src="{% static 'apartment/js/jquery.min.js' %}"></script>
+<script src="{% static 'apartment/js/persian-date.min.js' %}"></script>
+<script src="{% static 'apartment/js/persian-datepicker.min.js' %}"></script>
+
+<script>
+$(document).ready(function() {
+    $('#startDate').persianDatepicker({
+        format: 'YYYY/MM/DD',
+        autoClose: true,
+        initialValue: {% if filters.start_date %}true{% else %}false{% endif %},
+        initialValueType: 'persian',
+        observer: true,
+        timePicker: { enabled: false },
+        toolbox: { submitButton: { enabled: false } }
+    });
+
+    $('#endDate').persianDatepicker({
+        format: 'YYYY/MM/DD',
+        autoClose: true,
+        initialValue: {% if filters.end_date %}true{% else %}false{% endif %},
+        initialValueType: 'persian',
+        observer: true,
+        timePicker: { enabled: false },
+        toolbox: { submitButton: { enabled: false } }
+    });
+});
+
+function printReport() {
+    const originalTitle = document.title;
+    document.title = "گزارش_تراکنش‌ها_" + new Date().toLocaleDateString('fa-IR');
+    window.print();
+    document.title = originalTitle;
+}
+
+function clearAllFilters() {
+    const form = document.querySelector('form[method="get"]');
+    form.querySelectorAll('input').forEach(input => { input.value = ''; });
+    form.querySelectorAll('select').forEach(select => { select.selectedIndex = 0; });
+    window.location.href = "{% url 'apartment:transaction_list' %}";
+}
+</script>
+{% endblock %}

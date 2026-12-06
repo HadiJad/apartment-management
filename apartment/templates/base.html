@@ -1,0 +1,317 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ building_name }} | داشبورد{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'apartment/css/fontawesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'apartment/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'apartment/css/transaction-list.css' %}">    
+    <link rel="stylesheet" href="{% static 'apartment/css/persian-datepicker.min.css' %}">
+
+    <style>
+        /* پس‌زمینه کل صفحه برای حالت تاریک */
+        body { 
+            font-family: 'Tahoma', sans-serif; 
+            background-color: #121212; 
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+        
+        /* استایل سایدبار - پیش‌فرض در حالت مخفی (خارج از صفحه سمت راست) */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            right: 0;
+            top: 0;
+            background-color: #1e1e1e;
+            border-left: 1px solid #2d2d2d;
+            padding-top: 20px;
+            z-index: 1040;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding-bottom: 20px;
+            transform: translateX(250px); /* مخفی کردن منو بیرون از صفحه */
+            transition: transform 0.3s ease;
+        }
+        
+        /* کلاس نمایش سایدبار */
+        .sidebar.show {
+            transform: translateX(0); /* برگشتن منو به داخل صفحه */
+        }
+        
+        /* استایل لینک‌های سایدبار */
+        .sidebar .nav-link {
+            color: #b0b0b0;
+            padding: 12px 20px;
+            margin: 4px 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        /* افکت هاور روی لینک‌ها */
+        .sidebar .nav-link:hover { 
+            background-color: rgba(25, 135, 84, 0.15); 
+            color: #198754; 
+        }
+        
+        /* لینک فعال */
+        .sidebar .nav-link.active { 
+            background-color: #198754; 
+            color: white; 
+        }
+        
+        .sidebar .nav-link i { 
+            margin-left: 10px; 
+            font-size: 18px; 
+        }
+        
+        /* محتوای اصلی - حالا در دسکتاپ و موبایل کل صفحه را می‌گیرد */
+        .main-content { 
+            margin-right: 0; /* حذف فاصله ثابت سایدبار */
+            padding: 20px; 
+            background-color: #121212;
+            min-height: 100vh;
+            transition: margin 0.3s ease;
+        }
+        
+        /* هدر بالای صفحه برای دکمه منو (نمایش در همه دستگاه‌ها) */
+        .top-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #1e1e1e;
+            padding: 15px 20px;
+            border-bottom: 1px solid #2d2d2d;
+        }
+
+        /* لایه تاریک پشت منو هنگام باز شدن */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1030;
+        }
+        .sidebar-overlay.show {
+            display: block;
+        }
+        
+        #reportSubmenu {
+            background-color: rgba(25, 25, 25, 0.4);
+            margin: 0 15px;
+            border-radius: 8px;
+        }
+        #reportSubmenu .nav-link {
+            margin: 2px 5px;
+            padding: 8px 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- هدر بالای صفحه شامل دکمه منو (هم دسکتاپ هم موبایل) -->
+    <div class="top-header text-white">
+        <button class="btn btn-outline-light d-flex align-items-center gap-2" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+            <span>منو</span>
+        </button>
+        <!-- بخش نمایش ساعت و تاریخ شمسی زنده -->
+        <div class="d-none d-md-flex align-items-center gap-3 bg-dark bg-opacity-50 px-3 py-1 rounded-pill small border border-secondary border-opacity-25">
+            <span id="live-date" class="text-light"><i class="fas fa-calendar-alt text-success me-1"></i> در حال بارگذاری تاریخ...</span>
+            <span class="text-secondary">|</span>
+            <span id="live-clock" class="fw-bold text-success"><i class="fas fa-clock text-success me-1"></i> ۰۰:۰۰:۰۰</span>
+        </div>
+        {% if user.is_authenticated %}
+	<div class="px-3">
+        <a href="{% url 'apartment:password_change' %}" class="btn btn-outline-info w-100 d-flex align-items-center justify-content-center gap-2 py-1 mb-2" style="border-radius: 8px; font-size: 0.85rem;">
+            <i class="fas fa-key"></i>
+            <span>تغییر رمز عبور</span>
+        </a>
+
+        <form action="{% url 'apartment:logout' %}" method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2 py-1" style="border-radius: 8px; font-size: 0.85rem;">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>خروج</span>
+            </button>
+        </form>
+    </div>
+    <!--            <div class="px-3 mt-auto">
+                <hr class="text-secondary opacity-25 my-2">
+                <form action="{% url 'apartment:logout' %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2 py-2 mb-2" style="border-radius: 8px;">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>خروج از حساب</span>
+                    </button>
+                </form>
+    </div>  -->
+        {% endif %}	
+    </div>
+
+    <!-- نمایش ساعت در موبایل (بهینه‌سازی شده برای حالت پرتره) -->
+    <div class="d-flex d-md-none justify-content-center align-items-center gap-2 bg-dark bg-opacity-20 py-1 border-bottom border-secondary border-opacity-10 text-white" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+        <span id="live-date-mobile" style="color: #b0b0b0;"></span>
+        <span style="color: #444;">|</span>
+        <span id="live-clock-mobile" class="fw-bold text-success"></span>
+    </div>
+
+    <!-- لایه مشکی پشت صفحه هنگام باز شدن منو -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- سایدبار اصلی که پیش‌فرض مخفی است -->
+    <div class="sidebar shadow-lg" id="sidebarMenu">
+        <div>
+            <div class="text-center mb-4 mt-3">
+                <h5 class="fw-bold text-success">{{ building_name }}</h5>
+                <small class="text-muted">سیستم مدیریت ساختمان</small>
+            </div>
+            
+            <nav class="nav flex-column">
+                <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'apartment:home' %}">
+                    <i class="fas fa-th-large"></i> داشبورد
+                </a>
+
+                {% if user.is_superuser %}
+                    <a class="nav-link {% if request.resolver_match.url_name == 'unit_list' %}active{% endif %}" href="{% url 'apartment:unit_list' %}">
+                        <i class="fas fa-building"></i> مدیریت واحدها
+                    </a>
+                {% endif %}
+
+                <a class="nav-link {% if request.resolver_match.url_name == 'transaction_list' %}active{% endif %}" href="{% url 'apartment:transaction_list' %}">
+                    <i class="fas fa-exchange-alt"></i> مدیریت تراکنش‌ها
+                </a>
+
+                {% if user.is_superuser %}
+                    <a class="nav-link {% if request.resolver_match.url_name == 'expense_list' %}active{% endif %}" href="{% url 'apartment:expense_list' %}">
+                        <i class="fas fa-list-ul"></i> لیست هزینه‌ها
+                    </a>
+
+                    <a class="nav-link d-flex align-items-center gap-2 {% if request.resolver_match.url_name == 'expense_create' %}active{% endif %}" href="{% url 'apartment:expense_create' %}">
+                        <i class="fas fa-file-invoice-dollar text-warning"></i>
+                        <span>ثبت هزینه‌های ساختمان</span>
+                    </a>
+
+                    <a class="nav-link {% if request.resolver_match.url_name == 'monthly_charge_list' or request.resolver_match.url_name == 'create_monthly_charges' %}active{% endif %}" href="{% url 'apartment:monthly_charge_list' %}">
+                        <i class="fas fa-calendar-plus"></i> مدیریت شارژ ماهانه
+                    </a>
+                {% endif %}
+
+                <!-- بخش گزارش‌ها (برای تمامی کاربران سطح دسترسی دارد) -->
+                <div class="nav-item border-bottom border-secondary border-opacity-25 mb-1">
+                    <a class="nav-link d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#reportSubmenu" role="button">
+                        <span><i class="fas fa-chart-bar"></i> گزارش‌ها</span>
+                        <i class="fas fa-chevron-down small"></i>
+                    </a>
+                    <div class="collapse {% if 'report' in request.resolver_match.url_name %}show{% endif %}" id="reportSubmenu">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link py-2 {% if request.resolver_match.url_name == 'unpaid_report' %}text-success fw-bold{% endif %}" href="{% url 'apartment:unpaid_report' %}">
+                                    <i class="fas fa-exclamation-circle" style="font-size: 14px;"></i> پرداخت نشده‌ها
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- دکمه خروج امن -->
+        {% if user.is_authenticated %}
+            <div class="px-3 mt-auto">
+                <hr class="text-secondary opacity-25 my-2">
+                <form action="{% url 'apartment:logout' %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2 py-2 mb-2" style="border-radius: 8px;">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>خروج از حساب</span>
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- محتوای اصلی صفحات (تمام عرض) -->
+<div class="main-content">
+    <div class="container-fluid" style="direction: rtl; background-color: #121212; color: #e0e0e0;">
+        
+        {% if messages %}
+            <div class="row justify-content-center">
+                <div class="col-12 col-xl-10 mt-2">
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show shadow-sm border-0 mb-3" 
+                             role="alert"
+                             style="border-radius: 12px; {% if message.tags == 'error' %}background-color: #dc354522; color: #f8d7da;{% else %}background-color: #19875422; color: #d1e7dd;{% endif %}">
+                            <div class="d-flex align-items-center">
+                                <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% else %}fa-check-circle{% endif %} ms-2"></i>
+                                <span>{{ message }}</span>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="filter: invert(1); margin-right: auto; margin-left: 0; right: auto; left: 10px;"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+</div>
+    <script src="{% static 'apartment/js/bootstrap.bundle.min.js' %}"></script>
+
+    <!-- اسکریپت مدیریت باز و بسته شدن منو -->
+    <script>
+        const toggleBtn = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebarMenu');
+        const overlay = document.getElementById('sidebarOverlay');
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+
+        if(toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
+        if(overlay) overlay.addEventListener('click', toggleSidebar);
+    </script>
+
+    <!-- اسکریپت ساعت و تاریخ شمسی آنلاین -->
+    <script>
+        function updateLiveDateTime() {
+            const now = new Date();
+
+            // قالب‌بندی ساعت زنده
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const timeString = `${hours}:${minutes}:${seconds}`;
+
+            // قرار دادن ساعت در المان‌ها
+            document.getElementById('live-clock').innerHTML = `<i class="fas fa-clock me-1"></i> ${timeString}`;
+            const mobileClock = document.getElementById('live-clock-mobile');
+            if(mobileClock) mobileClock.innerHTML = `<i class="fas fa-clock me-1"></i> ${timeString}`;
+
+            // دریافت تاریخ شمسی با استفاده از قابلیت داخلی مرورگر (Intl)
+            const dateOptions = { xml: true, calendar: 'persian', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            const dateString = new Intl.DateTimeFormat('fa-IR', dateOptions).format(now);
+
+            // قرار دادن تاریخ در المان‌ها
+            document.getElementById('live-date').innerHTML = `<i class="fas fa-calendar-alt me-1"></i> ${dateString}`;
+            const mobileDate = document.getElementById('live-date-mobile');
+            if(mobileDate) mobileDate.innerHTML = `<i class="fas fa-calendar-alt me-1"></i> ${dateString}`;
+        }
+
+        // اجرای اولیه و سپس تنظیم تکرار در هر ثانیه (1000 میلی‌ثانیه)
+        updateLiveDateTime();
+        setInterval(updateLiveDateTime, 1000);
+    </script>
+</body>
+</html>

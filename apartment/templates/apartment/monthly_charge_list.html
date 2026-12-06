@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="text-white">
+        <h2 class="fw-bold mb-1" style="font-size: 1.6rem;">لیست شارژهای ماهانه</h2>
+        <p class="text-muted small mb-0">همه شارژهای ثبت‌شده برای واحدها</p>
+    </div>
+    <div>
+        <a href="{% url 'apartment:create_monthly_charges' %}" class="btn btn-success me-2" style="border-radius:10px;">
+            <i class="fas fa-plus ms-1"></i> ایجاد شارژ جدید
+        </a>
+        <a href="{% url 'apartment:expense_list' %}" class="btn btn-outline-secondary" style="border-radius:10px;border-color:#444;color:#aaa;">
+            <i class="fas fa-arrow-right ms-1"></i> بازگشت
+        </a>
+    </div>
+</div>
+<div class="card shadow-lg" style="background-color:#1e1e1e;border:1px solid #333;border-radius:20px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0" style="border-radius:20px;overflow:hidden;">
+                <thead>
+                    <tr>
+                        <th>واحد</th>
+                        <th>سال/ماه</th>
+                        <th>تاریخ شارژ</th>
+                        <th>مبلغ (ریال)</th>
+                        <th>پرداخت شده</th>
+                        <th>مانده</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for charge in charges %}
+                    <tr>
+                        <td><strong>واحد {{ charge.unit.unit_number }}</strong></td>
+                        <td>{{ charge.jalali_year }}/{{ charge.jalali_month|stringformat:"02d" }}</td>
+                        <td>{{ charge.get_jalali_date }}</td>
+                        <td>{{ charge.amount|floatformat:"0"|rjust:"10" }}</td>
+                        <td>{{ charge.calculated_paid_amount|floatformat:"0"|rjust:"10" }}</td>
+                        <td>{{ charge.remaining_debt|floatformat:"0"|rjust:"10" }}</td>
+                        <td>
+                            {% if charge.is_paid %}
+                                <span class="badge bg-success">تسویه شده</span>
+                            {% else %}
+                                <span class="badge bg-danger">پرداخت نشده</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'apartment:monthly_charge_delete' charge.id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('آیا از حذف این شارژ اطمینان دارید؟')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">هیچ شارژی ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

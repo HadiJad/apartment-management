@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'persian-timepicker/persian-timepicker.css' %}">
+<div class="container-fluid" style="direction: rtl; background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="text-white">
+            <h2 class="fw-bold mb-1" style="font-size: 1.6rem;">ویرایش تراکنش</h2>
+            <p class="text-muted small">در حال ویرایش تراکنش مربوط به واحد {{ transaction.unit.unit_number }}</p>
+        </div>
+        <a href="{% url 'apartment:transaction_list' %}" class="btn btn-outline-secondary" style="border-radius: 10px; font-size: 0.9rem;">
+            <i class="fas fa-arrow-right ms-1"></i> بازگشت به لیست
+        </a>
+    </div>
+
+    <div class="card shadow-lg mx-auto" style="background-color: #1e1e1e; border: 1px solid #333; border-radius: 20px; max-width: 900px;">
+        <div class="card-body p-4 p-md-5">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small mb-2">واحد مربوطه</label>
+                        <select id="unitSelect" name="unit" class="form-select custom-input" required >
+                            {% for unit in units %}
+                                <option value="{{ unit.id }}" {% if unit.id == transaction.unit.id %}selected{% endif %}>
+                                    واحد {{ unit.unit_number }} - {{ unit.owner_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small mb-2">عنوان تراکنش</label>
+                        <select name="transaction_type" class="form-select custom-input" required >
+                            {% for code, label in transaction.TRANSACTION_TYPES %}
+                                <option value="{{ code }}" {% if code == transaction.transaction_type %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small mb-2">مبلغ (ریال)</label>
+                        <input type="text" id="amountInput" name="amount" value="{{ transaction.amount }}" class="form-control custom-input fw-bold" style="color: #2ecc71 !important;" required >
+                        <div id="tomanOutput" class="small mt-1 text-info"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small mb-2">شماره پیگیری بانکی</label>
+                        <input type="number" id="id_tracking_code" name="tracking_code" value="{{ transaction.tracking_code|default:'' }}" class="form-control custom-input tracking-code-input text-start" placeholder="مثلاً 1234567890" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small mb-2">شماره کارت واریزی</label>
+                        <input type="text" id="cardInput" name="card_number" value="{{ transaction.card_number|default:'' }}" class="form-control custom-input text-center" placeholder="---- ---- ---- ----" required >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small mb-2">تاریخ (شمسی)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-secondary text-muted"><i class="fas fa-calendar-alt"></i></span>
+                            <input type="text" id="jalaliDate" name="transaction_date" value="{{ formatted_j_date }}" class="form-control custom-input" autocomplete="off" required >
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small mb-2">ساعت واریز</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-secondary text-muted" style="border-radius: 0 10px 10px 0;">
+                                <i class="fas fa-clock"></i>
+                            </span>
+                            <input type="text" name="transaction_time" id="timeInput"
+                                   value="{{ transaction.transaction_time|time:'H:i' }}" 
+                                   class="form-control custom-input js-persian-time" 
+                                   readonly autocomplete="off" placeholder="انتخاب ساعت"
+				   required>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label text-muted small mb-2">تصویر رسید بانکی</label>
+                        <div class="d-flex align-items-center gap-3 p-3" style="background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px dashed #444;">
+                            {% if transaction.receipt_image %}
+                                <div class="position-relative">
+                                    <img src="{{ transaction.receipt_image.url }}" class="rounded shadow" style="width: 80px; height: 80px; object-fit: cover; border: 2px solid #555;">
+                                    <span class="badge bg-success position-absolute top-0 start-0 translate-middle p-1 rounded-circle"><i class="fas fa-check" style="font-size: 8px;"></i></span>
+                                </div>
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <input type="file" name="receipt_image" class="form-control bg-transparent border-0 text-muted" required >
+                                <small class="text-muted d-block mt-1">در صورت تمایل به تغییر، فایل جدید انتخاب کنید.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label text-muted small mb-2">متن پیامک بانکی (اختیاری)</label>
+                        <textarea name="sms_text" rows="3" class="form-control custom-input" placeholder="متن پیامک را اینجا کپی کنید...">{{ transaction.sms_text|default:'' }}</textarea>
+                    </div>
+
+                    <div class="col-12 mt-5">
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-lg flex-grow-1" style="background-color: #198754; color: white; border-radius: 12px; font-size: 1rem; font-weight: bold;">
+                                <i class="fas fa-save ms-2"></i> ثبت تغییرات و بروزرسانی
+                            </button>
+                            <a href="{% url 'apartment:transaction_list' %}" class="btn btn-lg btn-outline-danger" style="border-radius: 12px; font-size: 1rem;">
+                                انصراف
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-input {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid #444 !important;
+        color: #fff !important;
+        border-radius: 10px !important;
+        padding: 10px 15px !important;
+        transition: all 0.3s;
+    }
+    .custom-input:focus {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        border-color: #198754 !important;
+        box-shadow: 0 0 10px rgba(25, 135, 84, 0.2) !important;
+        outline: none;
+    }
+    .form-select option {
+        background-color: #1e1e1e;
+        color: white;
+    }
+    .input-group-text {
+        border-color: #444 !important;
+        color: #888 !important;
+    }
+</style>
+
+<script src="{% static 'apartment/js/jquery.min.js' %}"></script>
+<script src="{% static 'apartment/js/persian-date.min.js' %}"></script>
+<script src="{% static 'apartment/js/persian-datepicker.min.js' %}"></script>
+<script src="{% static 'apartment/js/jalali.js' %}"></script>
+
+<script type="module">
+    import { formatRialInput } from "{% static 'apartment/js/money.js' %}";
+    formatRialInput('amountInput', 'tomanOutput');
+
+    window.addEventListener('load', () => {
+        const inputElement = document.getElementById('amountInput');
+        if (inputElement) {
+            inputElement.dispatchEvent(new Event('input'));
+        }
+    });
+</script>
+
+<script>
+    $(document).ready(function () {
+        const jalaliInput = document.getElementById('jalaliDate');
+        
+        if (jalaliInput) {
+            jalaliInput.setAttribute('inputmode', 'none');
+            jalaliInput.setAttribute('autocomplete', 'off');
+            jalaliInput.setAttribute('autocorrect', 'off');
+            jalaliInput.setAttribute('autocapitalize', 'off');
+            jalaliInput.setAttribute('spellcheck', 'false');
+
+            $(jalaliInput).on('focus touchstart', function(e) {
+                const $this = $(this);
+                $this.prop('readonly', true);
+                setTimeout(function() {
+                    $this.prop('readonly', false);
+                }, 50);
+            });
+        }
+
+        if (typeof initJalaliDate === 'function') {
+            initJalaliDate('#jalaliDate');
+        }
+
+        const timeInput = document.getElementById('timeInput');
+        if (timeInput && timeInput.value) {
+            let timeVal = timeInput.value.trim();
+            if (timeVal.includes(' ')) {
+                timeVal = timeVal.split(' ')[0];
+            }
+            timeInput.value = timeVal;
+        }
+    });
+</script>
+<script src="{% static 'persian-timepicker/persian-timepicker.js' %}"></script>
+{% endblock %}
