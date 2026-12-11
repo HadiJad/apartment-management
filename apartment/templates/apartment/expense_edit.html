@@ -1,0 +1,1050 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'persian-timepicker/persian-timepicker.css' %}">
+
+<div class="container-fluid"
+     style="
+        direction: rtl;
+        background-color: #121212;
+        min-height: 100vh;
+        color: #e0e0e0;
+        padding: 20px;
+     ">
+
+    <!-- ===================================================== -->
+    <!-- Header -->
+    <!-- ===================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div class="text-white">
+
+            <h2 class="fw-bold mb-1"
+                style="font-size: 1.6rem;">
+                ویرایش هزینه ساختمان
+            </h2>
+
+            <p class="text-muted small mb-0">
+                در حال ویرایش هزینه:
+                {{ expense.title }}
+            </p>
+
+        </div>
+
+        <a href="{% url 'apartment:expense_list' %}"
+           class="btn btn-outline-secondary"
+           style="
+                border-radius: 10px;
+                font-size: 0.85rem;
+                border-color: #444;
+                color: #aaa;
+           ">
+
+            <i class="fas fa-arrow-right ms-1"></i>
+
+            بازگشت به لیست هزینه‌ها
+
+        </a>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- Main Card -->
+    <!-- ===================================================== -->
+
+    <div class="card shadow-lg mx-auto"
+         style="
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 20px;
+            max-width: 900px;
+         ">
+
+        <div class="card-body p-4 p-md-5">
+
+            <form method="post"
+                  enctype="multipart/form-data"
+                  id="expenseForm">
+
+                {% csrf_token %}
+
+                <div class="row g-4">
+
+
+                    <!-- ================================================= -->
+                    <!-- اطلاعات پایه -->
+                    <!-- ================================================= -->
+
+                    <div class="col-12 mb-2">
+
+                        <h5 class="text-success border-bottom border-secondary pb-2"
+                            style="font-size: 1.1rem;">
+
+                            <i class="fas fa-info-circle ms-2"></i>
+
+                            اطلاعات پایه هزینه
+
+                        </h5>
+
+                    </div>
+
+
+                    <!-- عنوان -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label text-muted small mb-2">
+                            عنوان هزینه
+                        </label>
+
+                        <select
+                            name="title"
+                            class="form-select custom-input"
+                            required
+                        >
+
+                            <option value="قبض آب"
+                                {% if expense.title == 'قبض آب' %}
+                                    selected
+                                {% endif %}
+                            >
+                                قبض آب
+                            </option>
+
+                            <option value="قبض برق"
+                                {% if expense.title == 'قبض برق' %}
+                                    selected
+                                {% endif %}
+                            >
+                                قبض برق
+                            </option>
+
+                            <option value="قبض گاز"
+                                {% if expense.title == 'قبض گاز' %}
+                                    selected
+                                {% endif %}
+                            >
+                                قبض گاز
+                            </option>
+
+                            <option value="موتورخانه"
+                                {% if expense.title == 'موتورخانه' %}
+                                    selected
+                                {% endif %}
+                            >
+                                موتورخانه
+                            </option>
+
+                            <option value="نظافت"
+                                {% if expense.title == 'نظافت' %}
+                                    selected
+                                {% endif %}
+                            >
+                                نظافت
+                            </option>
+
+                            <option value="شارژ ساختمان"
+                                {% if expense.title == 'شارژ ساختمان' %}
+                                    selected
+                                {% endif %}
+                            >
+                                شارژ ساختمان
+                            </option>
+
+                            <option value="متفرقه"
+                                {% if expense.title == 'متفرقه' %}
+                                    selected
+                                {% endif %}
+                            >
+                                متفرقه
+                            </option>
+
+                            {% if expense.title and expense.title not in expense_title_values %}
+                                <option value="{{ expense.title }}" selected>
+                                    {{ expense.title }}
+                                </option>
+                            {% endif %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- مبلغ -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label text-muted small mb-2">
+                            مبلغ کل (ریال)
+                        </label>
+
+                        <input
+                            type="text"
+                            id="amountInput"
+                            name="amount"
+                            value="{{ expense.amount }}"
+                            class="form-control custom-input fw-bold"
+                            style="color: var(--ap-success) !important;"
+                            required
+                        >
+
+                        <div
+                            id="tomanOutput"
+                            class="small mt-1 text-info"
+                            style="min-height: 20px;">
+                        </div>
+
+                    </div>
+
+
+                    <!-- نوع هزینه -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label text-muted small mb-2">
+                            نوع هزینه
+                        </label>
+
+                    <select
+                        name="expense_type"
+                        class="form-select custom-input"
+                        required
+                    >
+                        <option value="water">
+                            قبض آب
+                        </option>
+                        <option value="electricity">
+                            قبض برق
+                        </option>
+                        <option value="gas">
+                            قبض گاز
+                        </option>
+                        <option value="boiler">
+                            موتورخانه
+                        </option>
+                        <option value="cleaning">
+                            نظافت
+                        </option>
+                        <option value="charge">
+                            شارژ ساختمان
+                        </option>
+                        <option value="misc">
+                            متفرقه
+                        </option>
+                    </select>
+
+                    </div>
+
+
+                    <!-- روش تقسیم -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label text-muted small mb-2">
+                            روش تقسیم بین واحدها
+                        </label>
+
+                        <select
+                            name="split_method"
+                            id="splitMethod"
+                            class="form-select custom-input"
+                            required
+                        >
+
+                            <option value="equal"
+                                {% if expense.split_method == 'equal' %}
+                                    selected
+                                {% endif %}
+                            >
+                                مساوی
+                            </option>
+
+                            <option value="area"
+                                {% if expense.split_method == 'area' %}
+                                    selected
+                                {% endif %}
+                            >
+                                بر اساس متراژ
+                            </option>
+
+                            <option value="members"
+                                {% if expense.split_method == 'members' %}
+                                    selected
+                                {% endif %}
+                            >
+                                بر اساس تعداد نفرات
+                            </option>
+
+                            <option value="direct"
+                                {% if expense.split_method == 'direct' %}
+                                    selected
+                                {% endif %}
+                            >
+                                مستقیم (پرداخت از صندوق)
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ================================================= -->
+                    <!-- تعداد نفرات واحدها -->
+                    <!-- ================================================= -->
+
+                    <div
+                        class="col-12"
+                        id="membersSection"
+                        style="
+                            {% if expense.split_method == 'members' %}
+                                display: block;
+                            {% else %}
+                                display: none;
+                            {% endif %}
+                        "
+                    >
+
+                        <div
+                            class="card"
+                            style="
+                                background-color: #252525;
+                                border: 1px solid #444;
+                                border-radius: 15px;
+                            "
+                        >
+
+                            <div class="card-body p-4">
+
+
+                                <div class="d-flex align-items-center mb-3">
+
+                                    <i class="fas fa-users text-warning ms-2"></i>
+
+                                    <h5 class="text-warning mb-0">
+                                        تعداد نفرات واحدها
+                                    </h5>
+
+                                </div>
+
+
+                                <div
+                                    class="alert alert-warning"
+                                    style="
+                                        background-color: rgba(255,193,7,0.08);
+                                        border: 1px solid rgba(255,193,7,0.25);
+                                        color: #d9c27a;
+                                        border-radius: 10px;
+                                    "
+                                >
+
+                                    <i class="fas fa-info-circle ms-1"></i>
+
+                                    تعداد نفرات ذخیره‌شده برای همین هزینه نمایش داده شده است.
+                                    در صورت نیاز می‌توانید تعداد نفرات هر واحد را تغییر دهید.
+
+                                </div>
+
+
+                                <div class="table-responsive">
+
+                                    <table
+                                        class="table table-dark table-hover align-middle mb-0"
+                                    >
+
+                                        <thead>
+
+                                            <tr>
+
+                                                <th>
+                                                    واحد
+                                                </th>
+
+                                                <th>
+                                                    نام ساکن
+                                                </th>
+
+                                                <th style="width: 220px;">
+                                                    تعداد نفرات برای این هزینه
+                                                </th>
+
+                                            </tr>
+
+                                        </thead>
+
+
+                                        <tbody>
+
+                                            {% for unit in units %}
+
+                                            <tr>
+
+                                                <td>
+
+                                                    <strong>
+                                                        واحد {{ unit.unit_number }}
+                                                    </strong>
+
+                                                </td>
+
+
+                                                <td>
+
+                                                    {% if unit.first_name or unit.last_name %}
+
+                                                        {{ unit.first_name }}
+                                                        {{ unit.last_name }}
+
+                                                    {% else %}
+
+                                                        <span class="text-muted">
+                                                            بدون نام
+                                                        </span>
+
+                                                    {% endif %}
+
+                                                </td>
+
+
+                                                <td>
+
+                                                    <input
+                                                        type="number"
+                                                        name="members_{{ unit.id }}"
+                                                        class="form-control custom-input members-input"
+                                                        min="0"
+                                                        step="1"
+
+                                                        value="{{ unit.expense_members_count|default:0 }}"
+
+                                                        data-unit-id="{{ unit.id }}"
+                                                    >
+
+                                                </td>
+
+                                            </tr>
+
+                                            {% empty %}
+
+                                            <tr>
+
+                                                <td
+                                                    colspan="3"
+                                                    class="text-center text-muted py-4"
+                                                >
+
+                                                    هیچ واحدی برای ساختمان ثبت نشده است.
+
+                                                </td>
+
+                                            </tr>
+
+                                            {% endfor %}
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ================================================= -->
+                    <!-- تاریخ و زمان -->
+                    <!-- ================================================= -->
+
+                    <div class="col-12 mt-4 mb-2">
+
+                        <h5 class="text-success border-bottom border-secondary pb-2"
+                            style="font-size: 1.1rem;">
+
+                            <i class="fas fa-calendar-alt ms-2"></i>
+
+                            تاریخ و زمان ثبت هزینه
+
+                        </h5>
+
+                    </div>
+
+
+                    <!-- تاریخ -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label text-muted small mb-2">
+                            تاریخ هزینه (شمسی)
+                        </label>
+
+                        <div class="input-group">
+
+                            <span
+                                class="input-group-text bg-transparent border-secondary text-muted"
+                                style="border-radius: 0 10px 10px 0;"
+                            >
+
+                                <i class="fas fa-calendar-alt"></i>
+
+                            </span>
+
+                            <input
+                                type="text"
+                                id="jalaliDate"
+                                name="transaction_date"
+                                value="{{ formatted_j_date }}"
+                                class="form-control custom-input"
+                                autocomplete="off"
+                                placeholder="انتخاب تاریخ"
+                                style="border-radius: 10px 0 0 10px;"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ساعت -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label text-muted small mb-2">
+                            ساعت هزینه
+                        </label>
+
+                        <div class="input-group">
+
+                            <span
+                                class="input-group-text bg-transparent border-secondary text-muted"
+                                style="border-radius: 0 10px 10px 0;"
+                            >
+
+                                <i class="fas fa-clock"></i>
+
+                            </span>
+
+                            <input
+                                type="text"
+                                name="transaction_time"
+                                id="timeInput"
+                                value="{{ expense.time|time:'H:i' }}"
+                                class="form-control custom-input js-persian-time"
+                                required
+                                readonly
+                                autocomplete="off"
+                                placeholder="انتخاب ساعت"
+                                style="border-radius: 10px 0 0 10px;"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ================================================= -->
+                    <!-- مستندات -->
+                    <!-- ================================================= -->
+
+                    <div class="col-12 mt-4 mb-2">
+
+                        <h5 class="text-success border-bottom border-secondary pb-2"
+                            style="font-size: 1.1rem;">
+
+                            <i class="fas fa-paperclip ms-2"></i>
+
+                            مستندات و فاکتور
+
+                        </h5>
+
+                    </div>
+
+
+                    <div class="col-12">
+
+
+                        {% if expense.attachment %}
+
+                        <div
+                            class="mb-3 p-3 text-center"
+                            style="
+                                background: rgba(25, 135, 84, 0.05);
+                                border: 1px solid #333;
+                                border-radius: 12px;
+                            "
+                        >
+
+                            <p class="small text-muted mb-2">
+                                تصویر فعلی:
+                            </p>
+
+                            <a
+                                href="{{ expense.attachment.url }}"
+                                target="_blank"
+                            >
+
+                                <img
+                                    src="{{ expense.attachment.url }}"
+                                    class="img-thumbnail bg-dark border-secondary"
+                                    style="max-height: 150px;"
+                                >
+
+                            </a>
+
+                        </div>
+
+                        {% endif %}
+
+
+                        <label class="form-label text-muted small mb-2">
+
+                            آپلود تصویر جدید
+                            <span class="text-muted">
+                                (اختیاری)
+                            </span>
+
+                        </label>
+
+
+                        <div
+                            class="p-3"
+                            style="
+                                background: rgba(255,255,255,0.03);
+                                border-radius: 12px;
+                                border: 1px dashed #444;
+                            "
+                        >
+
+                            <input
+                                type="file"
+                                name="attachment"
+                                id="attachment"
+                                class="form-control bg-transparent border-0 text-muted"
+                                accept="image/*"
+                            >
+
+                            <small
+                                class="text-muted mt-2 d-block"
+                                style="font-size: 0.75rem;"
+                            >
+
+                                فایل‌های تصویری (JPG, PNG) حداکثر ۲ مگابایت
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- توضیحات -->
+
+                    <div class="col-12">
+
+                        <label class="form-label text-muted small mb-2">
+
+                            توضیحات
+                            <span class="text-muted">
+                                (اختیاری)
+                            </span>
+
+                        </label>
+
+                        <textarea
+                            name="description"
+                            rows="3"
+                            class="form-control custom-input"
+                            placeholder="توضیحات تکمیلی را اینجا بنویسید..."
+                        >{{ expense.description }}</textarea>
+
+                    </div>
+
+
+                    <!-- ================================================= -->
+                    <!-- دکمه‌ها -->
+                    <!-- ================================================= -->
+
+                    <div class="col-12 mt-5">
+
+                        <div class="d-flex gap-3">
+
+                            <button
+                                type="submit"
+                                class="btn btn-lg flex-grow-1 shadow-sm"
+                                style="
+                                    background-color: #198754;
+                                    color: white;
+                                    border-radius: 12px;
+                                    font-size: 1rem;
+                                    font-weight: bold;
+                                    border: none;
+                                "
+                            >
+
+                                <i class="fas fa-save ms-2"></i>
+
+                                ذخیره تغییرات
+
+                            </button>
+
+
+                            <a
+                                href="{% url 'apartment:expense_list' %}"
+                                class="btn btn-lg btn-outline-danger"
+                                style="
+                                    border-radius: 12px;
+                                    font-size: 1rem;
+                                    border-color: #dc3545;
+                                    color: #dc3545;
+                                "
+                            >
+
+                                <i class="fas fa-times ms-1"></i>
+
+                                انصراف
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- JavaScript -->
+<!-- ===================================================== -->
+
+<script src="{% static 'apartment/js/jquery.min.js' %}"></script>
+
+<script src="{% static 'apartment/js/persian-date.min.js' %}"></script>
+
+<script src="{% static 'apartment/js/persian-datepicker.min.js' %}"></script>
+
+<script src="{% static 'apartment/js/jalali.js' %}"></script>
+
+
+<!-- ===================================================== -->
+<!-- Theme -->
+<!-- ===================================================== -->
+
+<style>
+
+.custom-input {
+
+    background-color: rgba(255, 255, 255, 0.04) !important;
+
+    border: 1px solid #444 !important;
+
+    color: #e0e0e0 !important;
+
+    border-radius: 10px !important;
+
+    padding: 12px 15px !important;
+
+    transition: all 0.3s ease;
+
+}
+
+
+.custom-input:focus {
+
+    background-color: rgba(255, 255, 255, 0.08) !important;
+
+    border-color: #198754 !important;
+
+    color: #ffffff !important;
+
+    box-shadow: 0 0 12px rgba(25, 135, 84, 0.15) !important;
+
+    outline: none;
+
+}
+
+
+.custom-input::placeholder {
+
+    color: #777 !important;
+
+}
+
+
+.form-select {
+
+    background-color: rgba(255, 255, 255, 0.04) !important;
+
+    color: #e0e0e0 !important;
+
+    border-color: #444 !important;
+
+}
+
+
+.form-select option {
+
+    background-color: #1e1e1e !important;
+
+    color: #e0e0e0 !important;
+
+}
+
+
+.form-select:focus {
+
+    background-color: rgba(255, 255, 255, 0.08) !important;
+
+    color: #ffffff !important;
+
+    border-color: #198754 !important;
+
+}
+
+
+.input-group-text {
+
+    background-color: rgba(255, 255, 255, 0.04) !important;
+
+    border-color: #444 !important;
+
+    color: #888 !important;
+
+}
+
+
+#amountInput {
+
+    color: #2ecc71 !important;
+
+    background-color: rgba(255, 255, 255, 0.04) !important;
+
+}
+
+
+#jalaliDate {
+
+    color: #e0e0e0 !important;
+
+    background-color: rgba(255, 255, 255, 0.04) !important;
+
+}
+
+
+#timeInput {
+
+    color: #e0e0e0 !important;
+
+    background-color: rgba(255, 255, 255, 0.04) !important;
+
+}
+
+
+#timeInput::-webkit-calendar-picker-indicator {
+
+    filter: invert(0.7);
+
+    cursor: pointer;
+
+}
+
+</style>
+
+
+<!-- ===================================================== -->
+<!-- Money Formatter -->
+<!-- ===================================================== -->
+
+<script type="module">
+
+import {
+    formatRialInput
+}
+from "{% static 'apartment/js/money.js' %}";
+
+
+document.addEventListener(
+    'DOMContentLoaded',
+    function () {
+
+        if (
+            typeof formatRialInput === 'function'
+        ) {
+
+            formatRialInput(
+                'amountInput',
+                'tomanOutput'
+            );
+
+        }
+
+    }
+);
+
+</script>
+
+
+<!-- ===================================================== -->
+<!-- Main JavaScript -->
+<!-- ===================================================== -->
+
+<script>
+
+document.addEventListener(
+    'DOMContentLoaded',
+    function () {
+
+
+        // =====================================================
+        // انتخاب روش تقسیم
+        // =====================================================
+
+        const splitMethod =
+            document.getElementById(
+                'splitMethod'
+            );
+
+
+        const membersSection =
+            document.getElementById(
+                'membersSection'
+            );
+
+
+        if (
+            splitMethod &&
+            membersSection
+        ) {
+
+
+            function updateMembersSection() {
+
+                if (
+                    splitMethod.value === 'members'
+                ) {
+
+                    membersSection.style.display =
+                        'block';
+
+                } else {
+
+                    membersSection.style.display =
+                        'none';
+
+                }
+
+            }
+
+
+            splitMethod.addEventListener(
+                'change',
+                updateMembersSection
+            );
+
+
+            // اجرای اولیه
+            //
+            // اگر expense.split_method == members باشد
+            // جدول از ابتدا نمایش داده می‌شود.
+
+            updateMembersSection();
+
+        }
+
+
+        // =====================================================
+        // تنظیم تاریخ شمسی
+        // =====================================================
+
+        const jalaliDate =
+            document.getElementById(
+                'jalaliDate'
+            );
+
+
+        if (
+            jalaliDate &&
+            typeof initJalaliDate === 'function'
+        ) {
+
+            try {
+
+                initJalaliDate(
+                    '#jalaliDate'
+                );
+
+            } catch (error) {
+
+                console.warn(
+                    'initJalaliDate error:',
+                    error
+                );
+
+            }
+
+        }
+
+
+        // =====================================================
+        // تنظیم ساعت فعلی فقط اگر مقدار قبلی وجود نداشته باشد
+        // =====================================================
+
+        const timeInput =
+            document.getElementById(
+                'timeInput'
+            );
+
+
+        if (
+            timeInput &&
+            !timeInput.value
+        ) {
+
+            const now =
+                new Date();
+
+
+            const hours =
+                String(
+                    now.getHours()
+                ).padStart(
+                    2,
+                    '0'
+                );
+
+
+            const minutes =
+                String(
+                    now.getMinutes()
+                ).padStart(
+                    2,
+                    '0'
+                );
+
+
+            timeInput.value =
+                `${hours}:${minutes}`;
+
+        }
+
+    }
+
+);
+
+</script>
+
+<script src="{% static 'persian-timepicker/persian-timepicker.js' %}"></script>
+
+{% endblock %}

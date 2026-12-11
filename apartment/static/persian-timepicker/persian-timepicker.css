@@ -1,0 +1,458 @@
+/* ============================================================
+   Persian Time Picker — ساعت‌گزین فارسی
+   الهام‌گرفته از DateTimePicker در HandyControl
+   هماهنگ با تم تاریک/روشن و پالت رنگی پروژه (--ap-*)
+   فونت: Vazirmatn (باندل‌شده در پوشه fonts/)
+   حلقه بیرونی: دقیقه ۰۰ تا ۵۹ | حلقه میانی: ساعت ۰۰ تا ۲۳
+   ============================================================ */
+
+/* ---- فونت وزیرمتن (مسیر نسبی نسبت به همین فایل CSS) ---- */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("fonts/Vazirmatn-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ---- ظرف پاپ‌آپ (حالت اتصال به اینپوت) ---- */
+.ptp-pop {
+  position: absolute;
+  z-index: 9999;
+}
+
+/* ---- پالت پیش‌فرض (روشن) ----
+   رنگ‌ها در صورت وجود از متغیرهای تم پروژه گرفته می‌شوند
+   تا هارمونی رنگ در کل پروژه حفظ شود. */
+.ptp {
+  --ptp-size: 340px;
+  --ptp-accent: var(--ap-primary, #157347);
+  --ptp-accent-hover: var(--ap-primary-hover, #198754);
+  --ptp-accent-soft: rgba(25, 135, 84, 0.13);
+  --ptp-on-accent: #ffffff;
+  --ptp-surface: var(--ap-surface, #ffffff);
+  --ptp-surface-2: var(--ap-surface-2, #f6f8fc);
+  --ptp-border: var(--ap-border, #dde4ec);
+  --ptp-border-strong: var(--ap-border-2, #c9d4df);
+  --ptp-text: var(--ap-text, #17212b);
+  --ptp-muted: var(--ap-text-muted, #4b5a69);
+  --ptp-tick: #5b6b7b;
+  --ptp-face: #f4f8fb;
+  --ptp-face-ring: #e8eef5;
+  --ptp-hover: rgba(21, 115, 71, 0.10);
+  --ptp-shadow: rgba(15, 23, 42, 0.16);
+  --ptp-hand: var(--ap-primary, #157347);
+
+  direction: rtl;
+  width: calc(var(--ptp-size) + 34px);
+  margin: 0;
+  padding: 0 0 12px;
+  background: var(--ptp-surface);
+  color: var(--ptp-text);
+  border: 1px solid var(--ptp-border);
+  border-radius: 20px;
+  box-shadow: 0 16px 40px var(--ptp-shadow);
+  font-family: "Vazirmatn", "Vazir", Tahoma, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  box-sizing: border-box;
+}
+.ptp *,
+.ptp *::before,
+.ptp *::after {
+  box-sizing: border-box;
+  font-family: inherit;
+}
+.ptp button:focus-visible {
+  outline: 2px solid var(--ptp-accent);
+  outline-offset: 2px;
+}
+.ptp:focus {
+  outline: none;
+}
+.ptp .ptp__header button:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ---- هدر رنگی: نمایش دیجیتال ۲۴ ساعته (سبک HandyControl) ---- */
+.ptp__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px 14px;
+  background: linear-gradient(135deg, var(--ptp-accent) 0%, var(--ptp-accent-hover) 100%);
+  color: #ffffff;
+  border-radius: 19px 19px 0 0;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.ptp__digital {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.ptp__seg {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  border-radius: 10px;
+  padding: 4px 8px;
+  font-family: inherit;
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.ptp__seg:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+.ptp__seg.is-active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.20);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+.ptp__colon {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  padding-bottom: 2px;
+}
+.ptp__mode-label {
+  flex-shrink: 0;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.16);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+/* ---- بدنه و صفحه ساعت ---- */
+.ptp__body {
+  padding: 14px 16px 0;
+}
+.ptp__dial {
+  position: relative;
+  width: var(--ptp-size);
+  height: var(--ptp-size);
+  margin: 0 auto;
+}
+.ptp__face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--ptp-face);
+  border: 1px solid var(--ptp-border);
+  box-shadow:
+    inset 0 0 0 6px var(--ptp-face-ring),
+    inset 0 2px 12px rgba(0, 0, 0, 0.06);
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* ---- عددهای روی صفحه ---- */
+.ptp__item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+/* ردیف ریز دقیقه (غیر مضرب ۵) */
+.ptp__item--min {
+  width: 18px;
+  height: 18px;
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--ptp-tick);
+}
+.ptp__item--min:hover {
+  color: var(--ptp-accent);
+  background: var(--ptp-hover);
+}
+
+/* دقیقه‌های مضرب ۵ */
+.ptp__item--min5 {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ptp-muted);
+}
+.ptp__item--min5:hover {
+  background: var(--ptp-hover);
+  color: var(--ptp-accent);
+}
+
+/* ساعت‌ها (حلقه میانی — ۲۴ عدد) */
+.ptp__item--hr {
+  width: 27px;
+  height: 27px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ptp-text);
+}
+.ptp__item--hr:hover {
+  background: var(--ptp-hover);
+  color: var(--ptp-accent);
+}
+
+/* حلقه غیرفعال کمی محو می‌شود، اما ردیف دقیقه همیشه خوانا می‌ماند */
+.ptp.is-mode-m .ptp__item--hr:not(.is-selected) {
+  opacity: 0.62;
+}
+.ptp.is-mode-m .ptp__item--hr:hover {
+  opacity: 1;
+}
+
+/* حالت انتخاب‌شده */
+.ptp__item.is-selected {
+  background: var(--ptp-accent);
+  color: var(--ptp-on-accent);
+  width: 28px;
+  height: 28px;
+  font-size: 12.5px;
+  font-weight: 700;
+  opacity: 1;
+  box-shadow:
+    0 0 0 4px var(--ptp-accent-soft),
+    0 2px 8px var(--ptp-shadow);
+}
+.ptp__item--hr.is-selected {
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+}
+
+/* ---- عقربه انتخابگر ---- */
+.ptp__hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--ptp-accent-hover), var(--ptp-hand));
+  transform-origin: 50% 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.ptp__knob {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ptp-accent);
+  border: 3px solid var(--ptp-surface);
+  box-shadow:
+    0 0 0 1px var(--ptp-border-strong),
+    0 3px 9px var(--ptp-shadow);
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: none;
+}
+.ptp__center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--ptp-accent);
+  box-shadow:
+    0 0 0 3px var(--ptp-surface),
+    0 0 0 4px var(--ptp-border-strong);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* ---- فوتر: دکمه‌های اکنون / تأیید ---- */
+.ptp__footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 0;
+}
+.ptp__btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: 9px 16px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.ptp__btn:active {
+  transform: translateY(1px);
+}
+.ptp__btn--ghost {
+  flex-shrink: 0;
+  min-width: 84px;
+  background: transparent;
+  border-color: var(--ptp-border-strong);
+  color: var(--ptp-muted);
+}
+.ptp__btn--ghost:hover {
+  background: var(--ptp-hover);
+  border-color: var(--ptp-accent);
+  color: var(--ptp-accent);
+}
+.ptp__btn--primary {
+  flex: 1 1 auto;
+  background: var(--ptp-accent);
+  color: var(--ptp-on-accent);
+  box-shadow: 0 4px 12px var(--ptp-accent-soft);
+}
+.ptp__btn--primary:hover {
+  background: var(--ptp-accent-hover);
+}
+
+/* ---- ورودی‌های متصل به پیکر ---- */
+input.js-persian-time {
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+input.js-persian-time:read-only {
+  cursor: pointer;
+}
+
+/* ---- تم تاریک: کنتراست بالا برای اعداد ساعت و دقیقه ---- */
+html[data-theme="dark"] .ptp {
+  --ptp-accent: var(--ap-primary, #198754);
+  --ptp-accent-hover: var(--ap-primary-hover, #20a464);
+  --ptp-accent-soft: rgba(32, 164, 100, 0.20);
+  --ptp-surface: var(--ap-surface, #1e1e1e);
+  --ptp-surface-2: var(--ap-surface-2, #252525);
+  --ptp-border: var(--ap-border, #333333);
+  --ptp-border-strong: var(--ap-border-2, #444444);
+  --ptp-text: var(--ap-text, #e9edf2);
+  --ptp-muted: #c3ccd6;
+  --ptp-tick: #9aa7b5;
+  --ptp-face: #1a1f24;
+  --ptp-face-ring: #242b32;
+  --ptp-hover: rgba(32, 164, 100, 0.22);
+  --ptp-shadow: rgba(0, 0, 0, 0.58);
+  --ptp-hand: #2ecc71;
+}
+
+/* ---- تم روشن: اعداد تیره روی صفحه روشن ---- */
+html[data-theme="light"] .ptp {
+  --ptp-accent: var(--ap-primary, #157347);
+  --ptp-accent-hover: var(--ap-primary-hover, #198754);
+  --ptp-accent-soft: rgba(21, 115, 71, 0.13);
+  --ptp-surface: var(--ap-surface, #ffffff);
+  --ptp-surface-2: var(--ap-surface-2, #f6f8fc);
+  --ptp-border: var(--ap-border, #dde4ec);
+  --ptp-border-strong: var(--ap-border-2, #c9d4df);
+  --ptp-text: var(--ap-text, #17212b);
+  --ptp-muted: #425466;
+  --ptp-tick: #5b6b7b;
+  --ptp-face: #f4f8fb;
+  --ptp-face-ring: #e8eef5;
+  --ptp-hover: rgba(21, 115, 71, 0.10);
+  --ptp-shadow: rgba(15, 23, 42, 0.16);
+  --ptp-hand: #157347;
+}
+
+/* ---- موبایل ---- */
+@media (max-width: 420px) {
+  .ptp {
+    --ptp-size: 300px;
+  }
+  .ptp__seg {
+    font-size: 27px;
+  }
+}
+@media (max-width: 380px) {
+  .ptp {
+    --ptp-size: 272px;
+  }
+  .ptp__header {
+    padding: 10px 12px 12px;
+  }
+  .ptp__body {
+    padding: 12px 12px 0;
+  }
+  .ptp__footer {
+    padding: 10px 12px 0;
+  }
+  .ptp__seg {
+    font-size: 25px;
+  }
+  .ptp__mode-label {
+    font-size: 10.5px;
+    padding: 3px 9px;
+  }
+  .ptp__face {
+    box-shadow:
+      inset 0 0 0 4px var(--ptp-face-ring),
+      inset 0 2px 12px rgba(0, 0, 0, 0.06);
+  }
+  .ptp__item--min5,
+  .ptp__item--hr {
+    width: 25px;
+    height: 25px;
+    font-size: 11px;
+  }
+  .ptp__item.is-selected {
+    width: 25px;
+    height: 25px;
+    font-size: 11.5px;
+  }
+  .ptp__item--hr.is-selected {
+    width: 27px;
+    height: 27px;
+    font-size: 12px;
+  }
+}
+
+/* ---- احترام به کاهش حرکت ---- */
+@media (prefers-reduced-motion: reduce) {
+  .ptp *,
+  .ptp *::before,
+  .ptp *::after {
+    transition: none !important;
+  }
+}

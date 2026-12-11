@@ -1,0 +1,1401 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'persian-timepicker/persian-timepicker.css' %}">
+<div class="container-fluid" style="direction: rtl; background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="text-white">
+        <h2 class="fw-bold mb-1" style="font-size: 1.6rem;">
+            ثبت پرداخت بدهی
+        </h2>
+        <p class="text-muted small mb-0">
+            لطفا هزینه یا شارژ ماهانه موردنظر را انتخاب کرده و مبلغ پرداختی را ثبت نمایید
+        </p>
+    </div>
+    <a href="{% url 'apartment:transaction_list' %}" class="btn btn-outline-secondary" style="border-radius: 10px; font-size: 0.85rem; border-color: #444; color: #aaa;">
+        <i class="fas fa-arrow-right ms-1"></i>
+        بازگشت به لیست تراکنش‌ها
+    </a>
+</div>
+<div class="card shadow-lg mx-auto" style="background-color: #1e1e1e; border: 1px solid #333; border-radius: 20px; max-width: 900px;">
+    <div class="card-body p-4 p-md-5">
+        <form method="post" enctype="multipart/form-data" id="transactionForm">
+            {% csrf_token %}
+            <input type="hidden" name="debt_type" id="debtTypeHidden">
+            <input type="hidden" name="debt_id" id="debtIdHidden">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="form-label text-muted small mb-2">
+                        واحد مربوطه
+                    </label>
+                    <select id="unitSelect" name="unit" class="form-select custom-input" required>
+                        {% if request.user.is_superuser %}
+                            <option value="" selected disabled>
+                                انتخاب واحد...
+                            </option>
+            {% for unit in units %}
+                <option value="{{ unit.id }}"
+                    data-card-number="{{ unit.bank_card_number|default:'' }}">
+                واحد {{ unit.unit_number }}
+                {% if unit.first_name or unit.last_name %}
+                    - {{ unit.first_name }}
+                    {{ unit.last_name }}
+                {% endif %}
+                </option>
+            {% endfor %}
+                        {% else %}
+                            {% if request.user.unit %}
+                                <option value="{{ request.user.unit.id }}"
+        data-card-number="{{ request.user.unit.bank_card_number|default:'' }}"
+        selected>
+                                    واحد {{ request.user.unit.unit_number }}
+                                    {% if request.user.unit.first_name or request.user.unit.last_name %}
+                                        - {{ request.user.unit.first_name }}
+                                        {{ request.user.unit.last_name }}
+                                    {% endif %}
+                                </option>
+                            {% else %}
+                                <option value="" disabled selected>
+                                    شما به هیچ واحدی متصل نیستید
+                                </option>
+                            {% endif %}
+                        {% endif %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small mb-2">
+                        نوع بدهی
+                    </label>
+                    <select id="debtTypeSelect" name="debt_type" class="form-select custom-input" required>
+                        <option value="" selected disabled>
+                            ابتدا واحد را انتخاب کنید...
+                        </option>
+                        <option value="expense_share">هزینه ساختمان</option>
+                        <option value="monthly_charge">شارژ ماهانه</option>
+                    </select>
+                </div>
+                <div class="col-12" id="buildingExpenseSection" style="display: none;">
+                    <label class="form-label text-muted small mb-2">
+                        انتخاب هزینه بدهکار
+                    </label>
+                    <select id="buildingExpenseSelect" name="building_expense" class="form-select custom-input">
+                        <option value="" selected disabled>
+                            ابتدا واحد را انتخاب کنید...
+                        </option>
+                    </select>
+                    <div class="small text-muted mt-2">
+                        فقط هزینه‌هایی نمایش داده می‌شوند که این واحد بابت آن‌ها بدهکار است.
+                    </div>
+                </div>
+                <div class="col-12" id="monthlyChargeSection" style="display: none;">
+                    <label class="form-label text-muted small mb-2">
+                        انتخاب ماه شارژ بدهکار
+                    </label>
+                    <select id="monthlyChargeSelect" name="monthly_charge" class="form-select custom-input">
+                        <option value="" selected disabled>
+                            در حال دریافت شارژهای بدهکار...
+                        </option>
+                    </select>
+                    <div class="small text-muted mt-2">
+                        هر پرداخت شارژ فقط به همان ماه انتخاب‌شده متصل می‌شود.
+                    </div>
+                </div>
+                <div class="col-12" id="debtInfoSection" style="display: none;">
+                    <div class="debt-info-card">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="debt-info-item">
+                                    <span class="debt-label">
+                                        عنوان بدهی
+                                    </span>
+                                    <strong id="debtTitle">
+                                        -
+                                    </strong>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="debt-info-item">
+                                    <span class="debt-label">
+                                        سهم این واحد
+                                    </span>
+                                    <strong id="debtShare" class="text-warning">
+                                        ۰ ریال
+                                    </strong>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="debt-info-item">
+                                    <span class="debt-label">
+                                        پرداخت قبلی
+                                    </span>
+                                    <strong id="debtPaid" class="text-info">
+                                        ۰ ریال
+                                    </strong>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="remaining-debt-box">
+                                    <span>
+                                        مانده بدهی
+                                    </span>
+                                    <strong id="debtRemaining">
+                                        ۰ ریال
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12" id="chargeInfoSection" style="display: none;">
+                    <div class="charge-info-card">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-calendar-alt text-success ms-2"></i>
+                            <strong>
+                                پرداخت شارژ ماهانه
+                            </strong>
+                        </div>
+                        <div class="small text-warning">
+                            هر پرداخت فقط به شارژ ماه انتخاب‌شده اختصاص داده می‌شود.
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 mt-4 mb-2">
+                    <h5 class="text-success border-bottom border-secondary pb-2" style="font-size: 1.1rem;">
+                        <i class="fas fa-money-bill-wave ms-2"></i>
+                        جزئیات مالی و زمان پرداخت
+                    </h5>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small mb-2">
+                        مبلغ پرداختی (ریال)
+                    </label>
+                    <input type="text" id="amountInput" name="amount" class="form-control custom-input fw-bold" style="color: var(--ap-success) !important;" placeholder="مثلاً 500,000" required>
+                    <div id="tomanOutput" class="small mt-1 text-info" style="min-height: 20px;">
+                    </div>
+                    <div id="amountError" class="text-danger small mt-2" style="display: none;">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small mb-2">
+                        شماره پیگیری بانکی
+                    </label>
+                    <input type="number" id="id_tracking_code" name="tracking_code" class="form-control custom-input tracking-code-input text-start" placeholder="مثلاً 1234567890" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small mb-2">
+                        شماره کارت واریزی
+                    </label>
+                    <input type="text" id="cardInput" name="card_number" class="form-control custom-input text-center" placeholder="---- ---- ---- ----" list="cardNumberOptions" required {% if not request.user.is_superuser and request.user.unit %} value="{{ request.user.unit.bank_card_number }}" {% endif %}>
+                    <datalist id="cardNumberOptions"></datalist>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small mb-2">
+                        تاریخ واریز (شمسی)
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary text-muted" style="border-radius: 0 10px 10px 0;">
+                            <i class="fas fa-calendar-alt"></i>
+                        </span>
+                        <input type="text" id="jalaliDate" name="transaction_date" class="form-control custom-input" autocomplete="off" style="border-radius: 10px 0 0 10px;" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small mb-2">
+                        ساعت پرداخت
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary text-muted" style="border-radius: 0 10px 10px 0;">
+                            <i class="fas fa-clock"></i>
+                        </span>
+                        <input type="text" name="transaction_time" id="timeInput" class="form-control custom-input js-persian-time" required readonly autocomplete="off" placeholder="انتخاب ساعت" style="border-radius: 10px 0 0 10px;">
+                    </div>
+                </div>
+                <div class="col-12 mt-4 mb-2">
+                    <h5 class="text-success border-bottom border-secondary pb-2" style="font-size: 1.1rem;">
+                        <i class="fas fa-paperclip ms-2"></i>
+                        مستندات و توضیحات
+                    </h5>
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-muted small mb-2">
+                        تصویر رسید بانکی
+                    </label>
+                    <div class="p-3" style="background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px dashed #444;">
+                        <input type="file" name="receipt_image" class="form-control bg-transparent border-0 text-muted" required>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-muted small mb-2">
+                        متن پیامک یا توضیحات (اختیاری)
+                    </label>
+                    <textarea name="sms_text" rows="3" class="form-control custom-input" placeholder="متن پیامک بانکی را اینجا کپی کنید..."></textarea>
+                </div>
+                <div class="col-12 mt-5">
+                    <div class="d-flex gap-3">
+                        <button type="submit" id="submitButton" class="btn btn-lg flex-grow-1 shadow-sm" disabled style="background-color: #198754; color: white; border-radius: 12px; font-size: 1rem; font-weight: bold; border: none;">
+                            <i class="fas fa-check-circle ms-2"></i>
+                            ثبت و ذخیره پرداخت
+                        </button>
+                        <a href="{% url 'apartment:transaction_list' %}" class="btn btn-lg btn-outline-danger" style="border-radius: 12px; font-size: 1rem; border-color: #dc3545; color: #dc3545;">
+                            انصراف
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+
+<style>
+.custom-input {
+    background-color: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid #444 !important;
+    color: #e0e0e0 !important;
+    border-radius: 10px !important;
+    padding: 12px 15px !important;
+    transition: all 0.3s ease;
+}
+.custom-input:focus {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: #198754 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px rgba(25, 135, 84, 0.15) !important;
+    outline: none;
+}
+.custom-input::placeholder {
+    color: #777 !important;
+    opacity: 1;
+}
+.form-select {
+    background-color: rgba(255, 255, 255, 0.04) !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+.form-select option {
+    background-color: #1e1e1e !important;
+    color: #e0e0e0 !important;
+}
+.form-select:focus {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    border-color: #198754 !important;
+}
+.custom-input:disabled,
+.form-select:disabled {
+    background-color: rgba(255, 255, 255, 0.02) !important;
+    color: #777 !important;
+    opacity: 0.65;
+}
+.input-group-text {
+    background-color: rgba(255, 255, 255, 0.04) !important;
+    border-color: #444 !important;
+    color: #888 !important;
+}
+#amountInput {
+    color: #2ecc71 !important;
+    background-color: rgba(255, 255, 255, 0.04) !important;
+}
+#cardInput {
+    color: #e0e0e0 !important;
+    background-color: rgba(255, 255, 255, 0.04) !important;
+    direction: ltr;
+}
+#jalaliDate {
+    color: #e0e0e0 !important;
+    background-color: rgba(255, 255, 255, 0.04) !important;
+}
+#timeInput {
+    color: #e0e0e0 !important;
+    background-color: rgba(255, 255, 255, 0.04) !important;
+}
+#timeInput::-webkit-calendar-picker-indicator {
+    filter: invert(0.7);
+    cursor: pointer;
+}
+#amountInput:not(:disabled) {
+    cursor: text !important;
+    opacity: 1 !important;
+}
+</style>
+<!-- =========================
+     JavaScript فایل transaction_create.html
+========================= -->
+<script src="{% static 'apartment/js/jquery.min.js' %}"></script>
+<script src="{% static 'apartment/js/persian-date.min.js' %}"></script>
+<script src="{% static 'apartment/js/persian-datepicker.min.js' %}"></script>
+<script src="{% static 'apartment/js/jalali.js' %}"></script>
+<!-- =========================
+     Module Scripts
+========================= -->
+<script type="module">
+    import { formatRialInput } from "{% static 'apartment/js/money.js' %}";
+    import { autoFillCard } from "{% static 'apartment/js/unit.js' %}";
+    document.addEventListener('DOMContentLoaded', function () {
+        // فرمت مبلغ ریالی
+        if (typeof formatRialInput === 'function') {
+            formatRialInput(
+                'amountInput',
+                'tomanOutput'
+            );
+        }
+        // پر کردن خودکار شماره کارت
+        if (typeof autoFillCard === 'function') {
+            autoFillCard(
+                'unitSelect',
+                'cardInput'
+            );
+        }
+    });
+</script>
+<!-- =========================
+     Main JavaScript (اصلاح‌شده)
+========================= -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    console.log('transaction_create.html JS loaded');
+
+    // ====== تابع تبدیل اعداد به فارسی ======
+    function toPersianDigits(str) {
+        if (!str) return '';
+        return String(str).replace(/\d/g, function(d) {
+            return '۰۱۲۳۴۵۶۷۸۹'[parseInt(d)];
+        });
+    }
+
+    /* =========================================
+       دریافت المان‌ها
+    ========================================= */
+    const form = document.getElementById('transactionForm');
+    const unitSelect = document.getElementById('unitSelect');
+    const debtTypeSelect = document.getElementById('debtTypeSelect');
+    const buildingExpenseSection = document.getElementById('buildingExpenseSection');
+    const monthlyChargeSection = document.getElementById('monthlyChargeSection');
+    const chargeInfoSection = document.getElementById('chargeInfoSection');
+    const buildingExpenseSelect = document.getElementById('buildingExpenseSelect');
+    const monthlyChargeSelect = document.getElementById('monthlyChargeSelect');
+    const debtInfoSection = document.getElementById('debtInfoSection');
+    const debtTitle = document.getElementById('debtTitle');
+    const debtShare = document.getElementById('debtShare');
+    const debtPaid = document.getElementById('debtPaid');
+    const debtRemaining = document.getElementById('debtRemaining');
+    const amountInput = document.getElementById('amountInput');
+    const amountError = document.getElementById('amountError');
+    const cardInput = document.getElementById('cardInput');
+    const cardNumberOptions = document.getElementById('cardNumberOptions');
+    const jalaliDate = document.getElementById('jalaliDate');
+    const timeInput = document.getElementById('timeInput');
+    const trackingCodeInput = document.getElementById('id_tracking_code');
+    const submitButton = document.getElementById('submitButton');
+    
+    // فیلدهای مخفی برای ارسال نوع و شناسه بدهی
+    const debtTypeHidden = document.getElementById('debtTypeHidden');
+    const debtIdHidden = document.getElementById('debtIdHidden');
+
+    /* =========================================
+       متغیرهای وضعیت
+    ========================================= */
+    let selectedDebtRemaining = 0;
+    let selectedDebtExists = false;
+    let loadingDebtData = false;
+
+    /* =========================================
+       داده‌های بدهی برای پرداخت گروهی
+    ========================================= */
+    let buildingExpensesData = [];
+    let monthlyChargesData = [];
+    let buildingTotalShare = 0;
+    let buildingTotalPaid = 0;
+    let buildingTotalRemaining = 0;
+    let monthlyTotalShare = 0;
+    let monthlyTotalPaid = 0;
+    let monthlyTotalRemaining = 0;
+
+    /* =========================================
+       وضعیت مبلغ خودکار
+    ========================================= */
+    let amountAutoFilled = false;
+    let settingAmountProgrammatically = false;
+    let bulkSubmitConfirmed = false;
+
+    /* =========================================
+       بررسی وجود المان‌های اصلی
+    ========================================= */
+    if (!form) {
+        console.error('transactionForm پیدا نشد');
+        return;
+    }
+    if (!unitSelect) {
+        console.error('unitSelect پیدا نشد');
+        return;
+    }
+    if (!submitButton) {
+        console.error('submitButton پیدا نشد');
+        return;
+    }
+
+    /* =========================================
+       تبدیل اعداد فارسی به انگلیسی
+    ========================================= */
+    function toEnglishDigits(value) {
+        if (!value) {
+            return '';
+        }
+        return String(value)
+            .replace(/[۰-۹]/g, function (digit) {
+                return String(
+                    '۰۱۲۳۴۵۶۷۸۹'
+                        .indexOf(digit)
+                );
+            })
+            .replace(/[٠-٩]/g, function (digit) {
+                return String(
+                    '٠١٢٣٤٥٦٧٨٩'
+                        .indexOf(digit)
+                );
+            });
+    }
+
+    /* =========================================
+       تبدیل مبلغ به عدد
+    ========================================= */
+    function parseAmount(value) {
+        if (!value) {
+            return 0;
+        }
+        value = toEnglishDigits(value);
+        value = value.replace(
+            /[^\d]/g,
+            ''
+        );
+        return Number(value) || 0;
+    }
+
+    /* =========================================
+       فرمت عدد
+    ========================================= */
+    function formatNumber(number) {
+        number = Number(number || 0);
+        return new Intl.NumberFormat(
+            'fa-IR'
+        ).format(number);
+    }
+
+    /* =========================================
+       نمایش خطای مبلغ
+    ========================================= */
+    function showAmountError(message) {
+        if (!amountError) {
+            return;
+        }
+        amountError.textContent = message || '';
+        amountError.style.display = message ? 'block' : 'none';
+    }
+
+    /* =========================================
+       پاک کردن اطلاعات بدهی
+    ========================================= */
+    function resetDebtInfo() {
+        selectedDebtRemaining = 0;
+        selectedDebtExists = false;
+        if (debtInfoSection) {
+            debtInfoSection.style.display = 'none';
+        }
+        if (debtTitle) {
+            debtTitle.textContent = '-';
+        }
+        if (debtShare) {
+            debtShare.textContent = '۰ ریال';
+        }
+        if (debtPaid) {
+            debtPaid.textContent = '۰ ریال';
+        }
+        if (debtRemaining) {
+            debtRemaining.textContent = '۰ ریال';
+        }
+        // پاک کردن فیلدهای مخفی
+        if (debtIdHidden) {
+            debtIdHidden.value = '';
+        }
+        showAmountError('');
+        updateSubmitButton();
+    }
+
+    /* =========================================
+       نمایش اطلاعات بدهی
+    ========================================= */
+    function showDebtInfo(debt) {
+        if (!debt) {
+            resetDebtInfo();
+            return;
+        }
+        const share = Number(debt.share || 0);
+        const paid = Number(debt.paid || 0);
+        const remaining = Number(debt.remaining || 0);
+        selectedDebtRemaining = remaining;
+        selectedDebtExists = remaining > 0;
+        if (debtInfoSection) {
+            debtInfoSection.style.display = 'block';
+        }
+        if (debtTitle) {
+            debtTitle.textContent = debt.title || '-';
+        }
+        if (debtShare) {
+            debtShare.textContent = formatNumber(share) + ' ریال';
+        }
+        if (debtPaid) {
+            debtPaid.textContent = formatNumber(paid) + ' ریال';
+        }
+        if (debtRemaining) {
+            debtRemaining.textContent = formatNumber(remaining) + ' ریال';
+        }
+        updateSubmitButton();
+    }
+
+    /* =========================================
+       اعتبارسنجی مبلغ پرداخت
+    ========================================= */
+    function validateAmount() {
+        if (!amountInput) {
+            return false;
+        }
+        const amount = parseAmount(amountInput.value);
+        if (amount <= 0) {
+            showAmountError('لطفاً مبلغ پرداختی را وارد کنید.');
+            return false;
+        }
+        if (selectedDebtExists && selectedDebtRemaining > 0) {
+            if (amount > selectedDebtRemaining) {
+                showAmountError('مبلغ پرداختی نمی‌تواند بیشتر از مانده بدهی باشد.');
+                return false;
+            }
+        }
+        showAmountError('');
+        return true;
+    }
+
+    /* =========================================
+       بررسی کامل فرم برای فعال کردن دکمه
+    ========================================= */
+    function updateSubmitButton() {
+        if (!submitButton) {
+            return;
+        }
+        let valid = true;
+        /* -------------------------
+           واحد
+        ------------------------- */
+        if (!unitSelect || !unitSelect.value) {
+            valid = false;
+        }
+        /* -------------------------
+           نوع بدهی
+        ------------------------- */
+        if (!debtTypeSelect || !debtTypeSelect.value) {
+            valid = false;
+        }
+        /* -------------------------
+           مبلغ
+        ------------------------- */
+        const amount = parseAmount(amountInput ? amountInput.value : '');
+        if (amount <= 0) {
+            valid = false;
+        }
+        /* -------------------------
+           شماره کارت
+        ------------------------- */
+        if (!cardInput || !cardInput.value.trim()) {
+            valid = false;
+        }
+        /* -------------------------
+           شماره پیگیری
+        ------------------------- */
+        if (!trackingCodeInput || !trackingCodeInput.value.trim()) {
+            valid = false;
+        }
+        /* -------------------------
+           تاریخ
+        ------------------------- */
+        if (!jalaliDate || !jalaliDate.value.trim()) {
+            valid = false;
+        }
+        /* -------------------------
+           ساعت
+        ------------------------- */
+        if (!timeInput || !timeInput.value) {
+            valid = false;
+        }
+        /* -------------------------
+           تصویر رسید
+        ------------------------- */
+        const receiptInput = form.querySelector('input[name="receipt_image"]');
+        if (!receiptInput || !receiptInput.files || receiptInput.files.length === 0) {
+            valid = false;
+        }
+        /* -------------------------
+           اگر نوع بدهی هزینه ساختمان است
+        ------------------------- */
+        if (debtTypeSelect && debtTypeSelect.value === 'expense_share') {
+            if (!buildingExpenseSelect || !buildingExpenseSelect.value) {
+                valid = false;
+            }
+            if (!selectedDebtExists) {
+                valid = false;
+            }
+        }
+        /* -------------------------
+           اگر نوع بدهی شارژ است
+        ------------------------- */
+        if (debtTypeSelect && debtTypeSelect.value === 'monthly_charge') {
+            if (!monthlyChargeSelect || !monthlyChargeSelect.value) {
+                valid = false;
+            }
+            if (!selectedDebtExists) {
+                valid = false;
+            }
+        }
+        /* -------------------------
+           اعتبار مبلغ
+        ------------------------- */
+        if (!validateAmount()) {
+            valid = false;
+        }
+        /* -------------------------
+           فعال / غیرفعال کردن دکمه
+        ------------------------- */
+        submitButton.disabled = !valid;
+        if (valid) {
+            submitButton.style.opacity = '1';
+            submitButton.style.cursor = 'pointer';
+        } else {
+            submitButton.style.opacity = '0.55';
+            submitButton.style.cursor = 'not-allowed';
+        }
+    }
+
+    /* =========================================
+       پر کردن شماره کارت واحد
+    ========================================= */
+    function fillUnitCardNumber() {
+        if (!unitSelect || !cardInput) {
+            return;
+        }
+        const selectedOption = unitSelect.options[unitSelect.selectedIndex];
+        if (!selectedOption) {
+            cardInput.value = '';
+            return;
+        }
+        const cardNumber = selectedOption.dataset.cardNumber || '';
+        cardInput.value = cardNumber;
+        updateSubmitButton();
+    }
+
+    /* =========================================
+       بارگذاری شماره کارت‌های قبلی واحد
+       (فقط به عنوان پیشنهاد؛ ورود دستی آزاد است)
+    ========================================= */
+    function loadCardNumbers(unitId) {
+        if (!cardNumberOptions) {
+            return;
+        }
+        cardNumberOptions.innerHTML = '';
+        if (!unitId) {
+            return;
+        }
+        fetch(
+            `{% url 'apartment:transaction_card_numbers_api' %}?unit_id=${encodeURIComponent(unitId)}`,
+            {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            }
+        )
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error('خطا در دریافت شماره کارت‌ها');
+            }
+            return response.json();
+        })
+        .then(function (data) {
+            cardNumberOptions.innerHTML = '';
+            const numbers = data.card_numbers || [];
+            numbers.forEach(function (number) {
+                const option = document.createElement('option');
+                option.value = number;
+                cardNumberOptions.appendChild(option);
+            });
+        })
+        .catch(function (error) {
+            console.error('خطا در دریافت شماره کارت‌ها:', error);
+        });
+    }
+
+    /* =========================================
+       قرار دادن مبلغ مانده بدهی در فیلد مبلغ
+    ========================================= */
+    function setAmountFromRemaining(remaining) {
+        if (!amountInput) {
+            return;
+        }
+        const value = Number(remaining || 0);
+        if (value <= 0) {
+            clearAutoFilledAmount();
+            return;
+        }
+        settingAmountProgrammatically = true;
+        amountInput.value = String(value).replace(
+            /\B(?=(\d{3})+(?!\d))/g,
+            ','
+        );
+        amountInput.dispatchEvent(
+            new Event('input', { bubbles: true })
+        );
+        settingAmountProgrammatically = false;
+        amountAutoFilled = true;
+        validateAmount();
+        updateSubmitButton();
+    }
+
+    /* =========================================
+       پاک کردن مبلغ خودکار
+    ========================================= */
+    function clearAutoFilledAmount() {
+        if (!amountInput || !amountAutoFilled) {
+            return;
+        }
+        amountAutoFilled = false;
+        settingAmountProgrammatically = true;
+        amountInput.value = '';
+        amountInput.dispatchEvent(
+            new Event('input', { bubbles: true })
+        );
+        settingAmountProgrammatically = false;
+        validateAmount();
+        updateSubmitButton();
+    }
+
+    /* =========================================
+       خواندن مانده بدهی از گزینه انتخاب‌شده
+    ========================================= */
+    function getOptionRemaining(select) {
+        if (!select || !select.value) {
+            return null;
+        }
+        const option = select.options[select.selectedIndex];
+        if (!option) {
+            return null;
+        }
+        return parseInt(
+            option.dataset.remaining || '0',
+            10
+        ) || 0;
+    }
+
+    /* =========================================
+       همگام‌سازی مبلغ با بدهی انتخاب‌شده
+
+       دو مسیر مستقل:
+       - هزینه ساختمان: انتخاب هزینه بدهکار
+       - شارژ ماهانه: انتخاب ماه شارژ بدهکار
+    ========================================= */
+    function syncAmountWithExpense() {
+        if (
+            !unitSelect ||
+            !unitSelect.value ||
+            !debtTypeSelect
+        ) {
+            clearAutoFilledAmount();
+            return;
+        }
+
+        let remaining = null;
+
+        if (debtTypeSelect.value === 'expense_share') {
+            remaining = getOptionRemaining(buildingExpenseSelect);
+        } else if (debtTypeSelect.value === 'monthly_charge') {
+            remaining = getOptionRemaining(monthlyChargeSelect);
+        }
+
+        if (remaining === null) {
+            clearAutoFilledAmount();
+            return;
+        }
+
+        setAmountFromRemaining(remaining);
+    }
+
+    /* =========================================
+       تنظیم تاریخ امروز شمسی
+    ========================================= */
+    function setTodayJalali() {
+        if (!jalaliDate) {
+            return;
+        }
+        /* در حالت انگلیسی تقویم میلادی و input type=date */
+        if (window.AP_I18N && !window.AP_I18N.isFa) {
+            if (!jalaliDate.value) {
+                const nowDate = new Date();
+                jalaliDate.value =
+                    nowDate.getFullYear() + '-' +
+                    String(nowDate.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(nowDate.getDate()).padStart(2, '0');
+            }
+            updateSubmitButton();
+            return;
+        }
+        if (typeof initJalaliDate === 'function') {
+            try {
+                initJalaliDate('#jalaliDate');
+            } catch (error) {
+                console.warn('initJalaliDate error:', error);
+            }
+        }
+        if (!jalaliDate.value) {
+            const today = new Date();
+            const formatter = new Intl.DateTimeFormat(
+                'fa-IR-u-ca-persian',
+                {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }
+            );
+            const parts = formatter.formatToParts(today);
+            let year = '';
+            let month = '';
+            let day = '';
+            parts.forEach(function (part) {
+                if (part.type === 'year') {
+                    year = part.value;
+                }
+                if (part.type === 'month') {
+                    month = part.value;
+                }
+                if (part.type === 'day') {
+                    day = part.value;
+                }
+            });
+            if (year && month && day) {
+                jalaliDate.value = `${year}/${month}/${day}`;
+            }
+        }
+        updateSubmitButton();
+    }
+
+    /* =========================================
+       تنظیم ساعت فعلی
+    ========================================= */
+    function setCurrentTime() {
+        if (!timeInput) {
+            return;
+        }
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        timeInput.value = `${hours}:${minutes}`;
+        updateSubmitButton();
+    }
+
+    /* =========================================
+       تبدیل تاریخ میلادی به شمسی (با استفاده از persianDate)
+    ========================================= */
+    function gregorianToJalali(dateStr) {
+        if (!dateStr) return '';
+        try {
+            var parts = dateStr.split('-');
+            var year = parseInt(parts[0], 10);
+            var month = parseInt(parts[1], 10) - 1; // month 0-indexed
+            var day = parseInt(parts[2], 10);
+            var dateObj = new Date(year, month, day);
+            // اطمینان از اینکه persianDate موجود است
+            if (typeof persianDate === 'undefined') {
+                console.warn('persianDate library not loaded, returning raw date');
+                return dateStr;
+            }
+            var pd = new persianDate(dateObj);
+            return pd.format('YYYY/MM/DD');
+        } catch (e) {
+            console.error('Error converting date to Jalali:', e);
+            return dateStr;
+        }
+    }
+
+    /* =========================================
+       دریافت هزینه‌های ساختمانی بدهکار (اصلاح‌شده)
+    ========================================= */
+    function loadBuildingExpenses(unitId) {
+        if (!unitId || !buildingExpenseSelect) {
+            return;
+        }
+        loadingDebtData = true;
+        resetDebtInfo();
+        buildingExpenseSelect.innerHTML = `
+            <option value="" selected disabled>
+                در حال دریافت هزینه‌های بدهکار...
+            </option>
+        `;
+        fetch(
+            `{% url 'apartment:transaction_debts_api' %}?unit_id=${encodeURIComponent(unitId)}`,
+            {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            }
+        )
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error('خطا در دریافت اطلاعات بدهی');
+            }
+            return response.json();
+        })
+        .then(function (data) {
+            buildingExpenseSelect.innerHTML = `
+                <option value="" selected disabled>
+                    انتخاب هزینه بدهکار...
+                </option>
+            `;
+            const expenses = data.building_expenses || [];
+            buildingExpensesData = expenses;
+            buildingTotalShare = expenses.reduce(function (sum, item) {
+                return sum + Number(item.share || 0);
+            }, 0);
+            buildingTotalPaid = expenses.reduce(function (sum, item) {
+                return sum + Number(item.paid || 0);
+            }, 0);
+            buildingTotalRemaining = expenses.reduce(function (sum, item) {
+                return sum + Number(item.remaining || 0);
+            }, 0);
+
+            if (!expenses.length) {
+                buildingExpenseSelect.innerHTML = `
+                    <option value="" selected disabled>
+                        این واحد بدهی هزینه ساختمانی ندارد
+                    </option>
+                `;
+                return;
+            }
+            expenses.forEach(function (expense) {
+                const option = document.createElement('option');
+                option.value = expense.id;
+                option.dataset.title = expense.title || '';
+                option.dataset.share = expense.share || 0;
+                option.dataset.paid = expense.paid || 0;
+                option.dataset.remaining = expense.remaining || 0;
+
+                // تبدیل تاریخ و ساعت به فارسی
+                var jalaliDateStr = gregorianToJalali(expense.date);
+                var timeStr = expense.time || '';
+                var displayText = toPersianDigits(expense.title);
+                if (timeStr && jalaliDateStr) {
+                    displayText += ` ${toPersianDigits(timeStr)} ${toPersianDigits(jalaliDateStr)}`;
+                } else if (jalaliDateStr) {
+                    displayText += ` ${toPersianDigits(jalaliDateStr)}`;
+                }
+                displayText += ` | مانده: ${formatNumber(expense.remaining)} ریال`;
+                option.textContent = displayText;
+                buildingExpenseSelect.appendChild(option);
+            });
+
+            // گزینه جمع کل بدهی(هزینه) در انتهای لیست
+            if (buildingTotalRemaining > 0) {
+                const totalOption = document.createElement('option');
+                totalOption.value = '__total__';
+                totalOption.dataset.title = 'جمع کل بدهی(هزینه)';
+                totalOption.dataset.share = buildingTotalShare;
+                totalOption.dataset.paid = buildingTotalPaid;
+                totalOption.dataset.remaining = buildingTotalRemaining;
+                totalOption.dataset.isTotal = '1';
+                totalOption.textContent =
+                    `جمع کل بدهی(هزینه) | مانده: ${formatNumber(buildingTotalRemaining)} ریال`;
+                buildingExpenseSelect.appendChild(totalOption);
+            }
+        })
+        .catch(function (error) {
+            console.error('خطا در دریافت هزینه‌ها:', error);
+            buildingExpenseSelect.innerHTML = `
+                <option value="" selected disabled>
+                    خطا در دریافت لیست هزینه‌ها
+                </option>
+            `;
+        })
+        .finally(function () {
+            loadingDebtData = false;
+            updateSubmitButton();
+        });
+    }
+
+    /* =========================================
+       دریافت شارژهای بدهکار (اصلاح‌شده)
+    ========================================= */
+    function loadMonthlyCharges(unitId) {
+        if (!unitId || !monthlyChargeSelect) {
+            return;
+        }
+        loadingDebtData = true;
+        resetDebtInfo();
+        monthlyChargeSelect.innerHTML = `
+            <option value="" selected disabled>
+                در حال دریافت شارژهای بدهکار...
+            </option>
+        `;
+        fetch(
+            `{% url 'apartment:transaction_debts_api' %}?unit_id=${encodeURIComponent(unitId)}`,
+            {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            }
+        )
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error('خطا در دریافت بدهی شارژ');
+            }
+            return response.json();
+        })
+        .then(function (data) {
+            monthlyChargeSelect.innerHTML = `
+                <option value="" selected disabled>
+                    انتخاب ماه شارژ بدهکار...
+                </option>
+            `;
+            const chargeData = data.charge || {};
+            const charges = chargeData.debts || [];
+            monthlyChargesData = charges;
+            monthlyTotalShare = charges.reduce(function (sum, item) {
+                return sum + Number(item.share || 0);
+            }, 0);
+            monthlyTotalPaid = charges.reduce(function (sum, item) {
+                return sum + Number(item.paid || 0);
+            }, 0);
+            monthlyTotalRemaining = charges.reduce(function (sum, item) {
+                return sum + Number(item.remaining || 0);
+            }, 0);
+
+            if (!charges.length) {
+                monthlyChargeSelect.innerHTML = `
+                    <option value="" selected disabled>
+                        این واحد بدهی شارژ ماهانه ندارد
+                    </option>
+                `;
+                return;
+            }
+            charges.forEach(function (charge) {
+                const option = document.createElement('option');
+                option.value = charge.id;
+                option.dataset.title = charge.title || '';
+                option.dataset.share = charge.share || 0;
+                option.dataset.paid = charge.paid || 0;
+                option.dataset.remaining = charge.remaining || 0;
+                // تبدیل عنوان به فارسی (در صورت داشتن عدد)
+                option.textContent = `${toPersianDigits(charge.title)} | مانده: ${formatNumber(charge.remaining)} ریال`;
+                monthlyChargeSelect.appendChild(option);
+            });
+
+            // گزینه جمع کل بدهی(شارژ) در انتهای لیست
+            if (monthlyTotalRemaining > 0) {
+                const totalOption = document.createElement('option');
+                totalOption.value = '__total__';
+                totalOption.dataset.title = 'جمع کل بدهی(شارژ)';
+                totalOption.dataset.share = monthlyTotalShare;
+                totalOption.dataset.paid = monthlyTotalPaid;
+                totalOption.dataset.remaining = monthlyTotalRemaining;
+                totalOption.dataset.isTotal = '1';
+                totalOption.textContent =
+                    `جمع کل بدهی(شارژ) | مانده: ${formatNumber(monthlyTotalRemaining)} ریال`;
+                monthlyChargeSelect.appendChild(totalOption);
+            }
+        })
+        .catch(function (error) {
+            console.error('خطا در دریافت بدهی شارژ:', error);
+            monthlyChargeSelect.innerHTML = `
+                <option value="" selected disabled>
+                    خطا در دریافت لیست شارژها
+                </option>
+            `;
+        })
+        .finally(function () {
+            loadingDebtData = false;
+            updateSubmitButton();
+        });
+    }
+
+    /* =========================================
+       انتخاب هزینه ساختمانی
+    ========================================= */
+    if (buildingExpenseSelect) {
+        buildingExpenseSelect.addEventListener('change', function () {
+            const option = this.options[this.selectedIndex];
+            if (!option) {
+                resetDebtInfo();
+                if (debtIdHidden) debtIdHidden.value = '';
+                return;
+            }
+            // تنظیم فیلدهای مخفی
+            if (debtTypeHidden) debtTypeHidden.value = 'expense_share';
+            if (debtIdHidden) debtIdHidden.value = this.value;
+
+            showDebtInfo({
+                title: option.dataset.title,
+                share: option.dataset.share,
+                paid: option.dataset.paid,
+                remaining: option.dataset.remaining
+            });
+            syncAmountWithExpense();
+            updateSubmitButton();
+        });
+
+        // کلیک روی گزینه جمع کل، مبلغ جمع کل را در فیلد مبلغ کپی می‌کند
+        buildingExpenseSelect.addEventListener('click', function () {
+            const option = this.options[this.selectedIndex];
+            if (option && option.dataset.isTotal === '1') {
+                syncAmountWithExpense();
+                updateSubmitButton();
+            }
+        });
+    }
+
+    /* =========================================
+       انتخاب شارژ ماهانه
+    ========================================= */
+    if (monthlyChargeSelect) {
+        monthlyChargeSelect.addEventListener('change', function () {
+            const option = this.options[this.selectedIndex];
+            if (!option) {
+                resetDebtInfo();
+                if (debtIdHidden) debtIdHidden.value = '';
+                return;
+            }
+            // تنظیم فیلدهای مخفی
+            if (debtTypeHidden) debtTypeHidden.value = 'monthly_charge';
+            if (debtIdHidden) debtIdHidden.value = this.value;
+
+            showDebtInfo({
+                title: option.dataset.title,
+                share: option.dataset.share,
+                paid: option.dataset.paid,
+                remaining: option.dataset.remaining
+            });
+            syncAmountWithExpense();
+            updateSubmitButton();
+        });
+
+        // کلیک روی گزینه جمع کل، مبلغ جمع کل را در فیلد مبلغ کپی می‌کند
+        monthlyChargeSelect.addEventListener('click', function () {
+            const option = this.options[this.selectedIndex];
+            if (option && option.dataset.isTotal === '1') {
+                syncAmountWithExpense();
+                updateSubmitButton();
+            }
+        });
+    }
+
+    /* =========================================
+       تغییر واحد
+    ========================================= */
+    unitSelect.addEventListener('change', function () {
+        const unitId = this.value;
+        fillUnitCardNumber();
+        loadCardNumbers(unitId);
+        clearAutoFilledAmount();
+        if (debtTypeSelect) {
+            debtTypeSelect.value = '';
+        }
+        // پاک کردن فیلدهای مخفی
+        if (debtTypeHidden) debtTypeHidden.value = '';
+        if (debtIdHidden) debtIdHidden.value = '';
+        if (buildingExpenseSection) {
+            buildingExpenseSection.style.display = 'none';
+        }
+        if (monthlyChargeSection) {
+            monthlyChargeSection.style.display = 'none';
+        }
+        if (chargeInfoSection) {
+            chargeInfoSection.style.display = 'none';
+        }
+        resetDebtInfo();
+        if (buildingExpenseSelect) {
+            buildingExpenseSelect.innerHTML = `
+                <option value="" selected disabled>
+                    ابتدا نوع بدهی را انتخاب کنید...
+                </option>
+            `;
+        }
+        if (monthlyChargeSelect) {
+            monthlyChargeSelect.innerHTML = `
+                <option value="" selected disabled>
+                    ابتدا نوع بدهی را انتخاب کنید...
+                </option>
+            `;
+        }
+        updateSubmitButton();
+    });
+
+    /* =========================================
+       تغییر نوع بدهی
+    ========================================= */
+    if (debtTypeSelect) {
+        debtTypeSelect.addEventListener('change', function () {
+            const debtType = this.value;
+            resetDebtInfo();
+            // تنظیم فیلد مخفی نوع بدهی
+            if (debtTypeHidden) debtTypeHidden.value = debtType;
+            if (debtIdHidden) debtIdHidden.value = ''; // پاک کردن شناسه
+
+            if (debtType === 'expense_share') {
+                if (buildingExpenseSection) {
+                    buildingExpenseSection.style.display = 'block';
+                }
+                if (monthlyChargeSection) {
+                    monthlyChargeSection.style.display = 'none';
+                }
+                if (chargeInfoSection) {
+                    chargeInfoSection.style.display = 'none';
+                }
+                loadBuildingExpenses(unitSelect.value);
+            } else if (debtType === 'monthly_charge') {
+                if (buildingExpenseSection) {
+                    buildingExpenseSection.style.display = 'none';
+                }
+                if (monthlyChargeSection) {
+                    monthlyChargeSection.style.display = 'block';
+                }
+                if (chargeInfoSection) {
+                    chargeInfoSection.style.display = 'block';
+                }
+                loadMonthlyCharges(unitSelect.value);
+            } else {
+                if (buildingExpenseSection) {
+                    buildingExpenseSection.style.display = 'none';
+                }
+                if (monthlyChargeSection) {
+                    monthlyChargeSection.style.display = 'none';
+                }
+                if (chargeInfoSection) {
+                    chargeInfoSection.style.display = 'none';
+                }
+            }
+            syncAmountWithExpense();
+            updateSubmitButton();
+        });
+    }
+
+    /* =========================================
+       تغییر مبلغ
+    ========================================= */
+    if (amountInput) {
+        amountInput.addEventListener('input', function () {
+            if (!settingAmountProgrammatically) {
+                amountAutoFilled = false;
+            }
+            validateAmount();
+            updateSubmitButton();
+        });
+        amountInput.addEventListener('change', function () {
+            validateAmount();
+            updateSubmitButton();
+        });
+    }
+
+    /* =========================================
+       تغییر شماره کارت
+    ========================================= */
+    if (cardInput) {
+        cardInput.addEventListener('input', updateSubmitButton);
+    }
+
+    /* =========================================
+       تغییر شماره پیگیری
+    ========================================= */
+    if (trackingCodeInput) {
+        trackingCodeInput.addEventListener('input', updateSubmitButton);
+    }
+
+    /* =========================================
+       تغییر تاریخ
+    ========================================= */
+    if (jalaliDate) {
+        jalaliDate.addEventListener('input', updateSubmitButton);
+        jalaliDate.addEventListener('change', updateSubmitButton);
+    }
+
+    /* =========================================
+       تغییر ساعت
+    ========================================= */
+    if (timeInput) {
+        timeInput.addEventListener('input', updateSubmitButton);
+        timeInput.addEventListener('change', updateSubmitButton);
+    }
+
+    /* =========================================
+       تغییر فایل رسید
+    ========================================= */
+    const receiptInput = form.querySelector('input[name="receipt_image"]');
+    if (receiptInput) {
+        receiptInput.addEventListener('change', updateSubmitButton);
+    }
+
+    /* =========================================
+       جلوگیری از ارسال نامعتبر فرم
+    ========================================= */
+    form.addEventListener('submit', function (event) {
+        updateSubmitButton();
+        if (submitButton.disabled) {
+            event.preventDefault();
+            alert('لطفاً تمام اطلاعات ضروری را به‌درستی تکمیل کنید.');
+            return false;
+        }
+        if (!validateAmount()) {
+            event.preventDefault();
+            return false;
+        }
+
+        // =====================================================
+        // تایید پرداخت کل بدهی به صورت یکجا
+        // =====================================================
+        const isTotalDebt = debtIdHidden && debtIdHidden.value === '__total__';
+        const currentAmount = parseAmount(amountInput ? amountInput.value : '');
+        if (
+            isTotalDebt &&
+            selectedDebtRemaining > 0 &&
+            currentAmount === selectedDebtRemaining &&
+            !bulkSubmitConfirmed
+        ) {
+            event.preventDefault();
+            const totalLabel = (
+                debtTypeSelect &&
+                debtTypeSelect.value === 'monthly_charge'
+            )
+                ? 'جمع کل بدهی(شارژ)'
+                : 'جمع کل بدهی(هزینه)';
+            const confirmMessage =
+                'آیا مطمئن به پرداخت کل بدهی به صورت یکجا هستید؟\n\n' +
+                totalLabel + '\n' +
+                'مبلغ: ' + formatNumber(selectedDebtRemaining) + ' ریال';
+            if (window.confirm(confirmMessage)) {
+                bulkSubmitConfirmed = true;
+                // ارسال نهایی بدون اجرای مجدد همین رویداد
+                form.submit();
+            }
+            return false;
+        }
+    });
+
+    /* =========================================
+       اجرای اولیه
+    ========================================= */
+    fillUnitCardNumber();
+    setTodayJalali();
+    setCurrentTime();
+    if (unitSelect.value) {
+        fillUnitCardNumber();
+    }
+    loadCardNumbers(unitSelect.value);
+    syncAmountWithExpense();
+    updateSubmitButton();
+});
+</script>
+<script src="{% static 'persian-timepicker/persian-timepicker.js' %}"></script>
+{% endblock %}

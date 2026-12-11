@@ -1,0 +1,385 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+{% load i18n %}
+{% load jalali_tags %}
+
+{% block title %}{% translate "مدیریت ساختمان | گزارش پرداخت نشده‌ها" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
+
+    <div class="mb-4">
+        <h2 class="fw-bold text-white mb-0">{% translate "گزارش وضعیت پرداختی واحدها" %}</h2>
+        <small class="text-muted">{% translate "بررسی وضعیت بدهی‌ها به تفکیک عناوین هزینه‌های ساختمان" %}</small>
+    </div>
+
+    <!-- فیلتر فشرده و کاربرپسند بازه تاریخ -->
+    <form method="GET" action="{% url 'apartment:unpaid_report' %}" class="unpaid-filter-card mb-4" id="filterForm">
+        <div class="unpaid-filter-title">
+            <span class="unpaid-filter-title-icon"><i class="fas fa-calendar-check"></i></span>
+            <div>
+                <strong>{% translate "بازه تاریخ گزارش" %}</strong>
+                <small>{% translate "برای محدود کردن گزارش، بازه زمانی را انتخاب کنید" %}</small>
+            </div>
+        </div>
+
+        <div class="unpaid-date-range">
+            <div class="date-range-field">
+                <label class="date-range-label" for="startDate">{% translate "از تاریخ" %}</label>
+                <div class="date-range-input-wrap">
+                    <i class="fas fa-calendar-alt"></i>
+                    <input type="text" id="startDate" name="start_date"
+                           class="form-control custom-input date-range-input" data-date-input
+                           placeholder="{% translate 'تاریخ شروع' %}"
+                           value="{{ start_date_display|default:'' }}" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="date-range-sep" aria-hidden="true">
+                <i class="fas fa-arrow-left"></i>
+            </div>
+
+            <div class="date-range-field">
+                <label class="date-range-label" for="endDate">{% translate "تا تاریخ" %}</label>
+                <div class="date-range-input-wrap">
+                    <i class="fas fa-calendar-alt"></i>
+                    <input type="text" id="endDate" name="end_date"
+                           class="form-control custom-input date-range-input" data-date-input
+                           placeholder="{% translate 'تاریخ پایان' %}"
+                           value="{{ end_date_display|default:'' }}" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="date-range-actions">
+                <button type="button" id="clearFilterBtn" class="btn btn-outline-warning btn-date-action"
+                        title="{% translate 'پاک کردن فیلتر' %}" aria-label="{% translate 'پاک کردن فیلتر' %}">
+                    <i class="fas fa-undo"></i>
+                </button>
+                <button type="submit" class="btn btn-success btn-date-action btn-date-apply">
+                    <i class="fas fa-filter ms-1"></i> {% translate "اعمال" %}
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- جدول گزارش -->
+    <div class="card shadow-lg" style="background-color: #1e1e1e; border: 1px solid #333; border-radius: 15px; overflow: hidden;">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0" id="mainReportTable" style="text-align: center;">
+                <thead>
+                    <tr class="text-muted small">
+                        <th>{% translate "شماره واحد" %}</th>
+                        <th>{% translate "نام ساکن" %}</th>
+                        {% for col in dynamic_columns %}
+                            <th class="text-info">{% translate col %}</th>
+                        {% endfor %}
+                        <th>{% translate "وضعیت کل" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in report_data %}
+                    <tr data-unit-id="{{ item.unit.id }}">
+                        <td class="fw-bold text-white">{% blocktrans with number=item.unit.unit_number %}واحد {{ number }}{% endblocktrans %}</td>
+                        <td class="text-light">{{ item.unit.first_name }} {{ item.unit.last_name }}</td>
+                        {% for col_name, is_unpaid in item.zipped_debts %}
+                            <td>
+                                {% if is_unpaid %}
+                                    <button class="btn btn-sm btn-outline-danger btn-detail px-3 py-1" style="border-radius: 6px;"
+                                            data-unit="{{ item.unit.id }}" data-cat="{{ col_name }}">{% translate "پرداخت نشده" %} ❌</button>
+                                {% else %}
+                                    <span class="badge bg-success" style="font-size: 0.75rem;">{% translate "تسویه" %} ✔</span>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                        <td>
+                            {% if item.has_any_debt %}
+                                <button class="btn btn-sm btn-danger btn-detail" data-unit="{{ item.unit.id }}" data-cat="all">{% translate "همه عدم پرداخت‌ها" %}</button>
+                            {% else %}
+                                <span class="badge bg-success text-white">{% translate "کاملاً تسویه" %} ✨</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- مودال جزئیات -->
+<div class="modal fade" id="unpaidDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content bg-dark border-secondary">
+      <div class="modal-header border-secondary"><h5 class="modal-title text-white" id="modalTitle">{% translate "جزئیات بدهی" %}</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <table class="table table-dark table-bordered text-center">
+            <thead><tr><th>{% translate "عنوان" %}</th><th>{% translate "تاریخ" %}</th><th>{% translate "مبلغ کل" %}</th><th>{% translate "سهم واحد" %}</th><th>{% translate "مانده بدهی" %}</th></tr></thead>
+            <tbody id="modalTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+    /* ---- کارت فیلتر بازه تاریخ (فشرده و کاربرپسند) ---- */
+    .unpaid-filter-card {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 18px;
+        background: var(--ap-surface, #1e1e1e);
+        border: 1px solid var(--ap-border, #333);
+        border-radius: 16px;
+        box-shadow: 0 8px 24px var(--ap-shadow, rgba(0,0,0,.25));
+    }
+
+    .unpaid-filter-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1 1 210px;
+        min-width: 190px;
+    }
+
+    .unpaid-filter-title-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(25, 135, 84, 0.15);
+        color: var(--ap-primary-hover, #20a464);
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .unpaid-filter-title strong {
+        display: block;
+        font-size: .9rem;
+        color: var(--ap-text, #e9edf2);
+        line-height: 1.4;
+    }
+
+    .unpaid-filter-title small {
+        display: block;
+        font-size: .72rem;
+        color: var(--ap-text-muted, #9aa4b2);
+    }
+
+    .unpaid-date-range {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 10px;
+        flex: 2 1 520px;
+    }
+
+    .date-range-field {
+        flex: 1 1 160px;
+        min-width: 150px;
+    }
+
+    .date-range-label {
+        display: block;
+        margin-bottom: 4px;
+        font-size: .72rem;
+        font-weight: 600;
+        color: var(--ap-text-muted, #9aa4b2);
+    }
+
+    .date-range-input-wrap {
+        position: relative;
+    }
+
+    .date-range-input-wrap > i {
+        position: absolute;
+        top: 50%;
+        inset-inline-start: 12px;
+        transform: translateY(-50%);
+        font-size: 12px;
+        color: var(--ap-primary-hover, #20a464);
+        pointer-events: none;
+    }
+
+    .date-range-input.form-control {
+        height: 38px;
+        padding-inline-start: 34px;
+        padding-inline-end: 10px;
+        font-size: .84rem;
+        border-radius: 10px !important;
+        text-align: center;
+        background-color: var(--ap-input-bg, #252525) !important;
+        border: 1px solid var(--ap-border-2, #444) !important;
+        color: var(--ap-input-text, #fff) !important;
+    }
+
+    .date-range-input.form-control:focus {
+        border-color: var(--ap-primary, #198754) !important;
+        box-shadow: 0 0 0 .2rem rgba(25, 135, 84, .2) !important;
+    }
+
+    .date-range-sep {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 38px;
+        color: var(--ap-text-muted, #9aa4b2);
+        font-size: 11px;
+        flex-shrink: 0;
+    }
+
+    [dir="ltr"] .date-range-sep i {
+        transform: rotate(180deg);
+    }
+
+    .date-range-actions {
+        display: flex;
+        gap: 8px;
+        flex: 0 0 auto;
+    }
+
+    .btn-date-action {
+        height: 38px;
+        border-radius: 10px;
+        font-size: .82rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+    }
+
+    .btn-date-apply {
+        padding-inline: 18px;
+        font-weight: 600;
+    }
+
+    #clearFilterBtn {
+        width: 40px;
+        padding: 0;
+    }
+
+    [dir="ltr"] .btn-date-apply i,
+    [dir="ltr"] .unpaid-filter-title-icon i {
+        margin-inline-start: 0 !important;
+    }
+
+    @media (max-width: 575.98px) {
+        .unpaid-filter-card {
+            padding: 14px;
+        }
+        .unpaid-date-range {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .date-range-field {
+            flex: 1 1 100%;
+        }
+        .date-range-sep {
+            display: none;
+        }
+        .date-range-actions {
+            justify-content: stretch;
+        }
+        .date-range-actions .btn-date-apply {
+            flex: 1 1 auto;
+        }
+    }
+</style>
+
+<script src="{% static 'apartment/js/jquery.min.js' %}"></script>
+<script src="{% static 'apartment/js/persian-date.min.js' %}"></script>
+<script src="{% static 'apartment/js/persian-datepicker.min.js' %}"></script>
+
+<script>
+(function($) {
+    var isFa = !window.AP_I18N || window.AP_I18N.isFa;
+
+    if (isFa) {
+        $('#startDate').persianDatepicker({
+            format: 'YYYY/MM/DD',
+            autoClose: true,
+            initialValue: {% if start_date_display %}true{% else %}false{% endif %},
+            initialValueType: 'persian',
+            observer: true,
+            timePicker: { enabled: false },
+            toolbox: { submitButton: { enabled: false } }
+        });
+
+        $('#endDate').persianDatepicker({
+            format: 'YYYY/MM/DD',
+            autoClose: true,
+            initialValue: {% if end_date_display %}true{% else %}false{% endif %},
+            initialValueType: 'persian',
+            observer: true,
+            timePicker: { enabled: false },
+            toolbox: { submitButton: { enabled: false } }
+        });
+    }
+
+    // رویداد کلیک برای نمایش جزئیات
+    $(document).on('click', '.btn-detail', function(e) {
+        e.preventDefault();
+        const unitId = $(this).data('unit');
+        const category = $(this).data('cat');
+        const modalEl = document.getElementById('unpaidDetailModal');
+        if (window.bootstrap && bootstrap.Modal) {
+            const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+            modal.show();
+        }
+        var loadingText = isFa ? 'در حال دریافت اطلاعات...' : 'Loading...';
+        $('#modalTableBody').html('<tr><td colspan="5">' + loadingText + '</td></tr>');
+
+        $.ajax({
+            url: "{% url 'apartment:unpaid_detail_api' %}",
+            method: "GET",
+            data: {
+                unit_id: unitId,
+                category: category,
+                start_date: $('#startDate').val(),
+                end_date: $('#endDate').val()
+            },
+            success: function(response) {
+                var modalTitle = isFa ? 'جزئیات بدهی - واحد ' : 'Debt details - Unit ';
+                $('#modalTitle').html(modalTitle + '<span class="text-success">' + response.unit_number + '</span>');
+                let rows = '';
+                if (response.unpaid_items.length === 0) {
+                    rows = '<tr><td colspan="5">' + (isFa ? 'هیچ موردی یافت نشد.' : 'No records found.') + '</td></tr>';
+                } else {
+                    response.unpaid_items.forEach(function(item) {
+                        rows += `<tr><td>${item.title}</td><td>${item.date}</td><td>${item.total_amount}</td><td>${item.share_amount}</td><td class="text-danger">${item.remaining_debt}</td></tr>`;
+                    });
+                    var totalLabel = isFa ? 'جمع کل بدهی:' : 'Total debt:';
+                    var currency = isFa ? 'ریال' : 'IRR';
+                    rows += `<tr style="background:rgba(255,255,255,0.1); font-weight:bold;"><td colspan="4" class="text-end">${totalLabel}</td><td class="text-danger">${response.grand_total_debt} ${currency}</td></tr>`;
+                }
+                $('#modalTableBody').html(rows);
+            }
+        });
+    });
+
+    // ===== دکمه خالی کردن فیلترها =====
+    $('#clearFilterBtn').on('click', function(e) {
+        e.preventDefault();
+        $('#startDate').val('');
+        $('#endDate').val('');
+        try {
+            if ($('#startDate').data('persianDatepicker')) {
+                $('#startDate').data('persianDatepicker').setValue('');
+            }
+            if ($('#endDate').data('persianDatepicker')) {
+                $('#endDate').data('persianDatepicker').setValue('');
+            }
+        } catch(e) {
+            console.log('datepicker reset error:', e);
+        }
+        window.location.href = "{% url 'apartment:unpaid_report' %}";
+    });
+
+})(jQuery);
+</script>
+
+{% endblock %}

@@ -1,0 +1,91 @@
+{% load static %}
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="{{ current_language|default:'fa' }}"
+      dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+      data-theme="dark"
+      data-active-language="{{ current_language|default:'fa' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% translate "مدیریت ساختمان آرامش | ورود" %}</title>
+
+    <script>
+        (function () {
+            var theme = 'dark';
+            try {
+                var saved = localStorage.getItem('apartment-theme');
+                if (saved === 'light' || saved === 'dark') {
+                    theme = saved;
+                }
+            } catch (error) { /* نادیده گرفتن */ }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+
+    <link rel="stylesheet" href="{% static 'apartment/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'apartment/css/theme.css' %}">
+</head>
+<body>
+
+<div class="login-page">
+    <div class="login-card">
+        <div class="login-top-actions">
+            {% include 'apartment/_language_switcher.html' %}
+            <button type="button" class="icon-btn" data-theme-toggle title="{% translate 'فعال‌سازی حالت روشن' %}" aria-label="{% translate 'فعال‌سازی حالت روشن' %}">
+                <i class="fas fa-sun"></i>
+            </button>
+        </div>
+
+        <div class="text-center mb-4">
+            <h3 class="text-success fw-bold mb-2">{% translate "پنل ورود" %}</h3>
+            <p class="text-muted mb-0">{% translate "مدیریت مالی ساختمان" %}</p>
+        </div>
+
+        <form method="post" autocomplete="on" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger p-2 small" role="alert" title="{% translate 'خطای ورود' %}">
+                    <i class="fas fa-exclamation-circle ms-1"></i>
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.username.id_for_label }}" title="{% translate 'نام کاربری خود را وارد کنید' %}">
+                    {% translate "نام کاربری" %}
+                </label>
+                {{ form.username }}
+                {% for error in form.username.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label" for="{{ form.password.id_for_label }}" title="{% translate 'رمز عبور خود را وارد کنید' %}">
+                    {% translate "رمز عبور" %}
+                </label>
+                {{ form.password }}
+                {% for error in form.password.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-success" title="{% translate 'ورود به پنل مدیریت' %}">
+                <i class="fas fa-sign-in-alt ms-1"></i>
+                {% translate "ورود" %}
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="{% static 'apartment/js/all.min.js' %}"></script>
+<script src="{% static 'apartment/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'apartment/js/i18n.js' %}"></script>
+<script src="{% static 'apartment/js/en-translator.js' %}"></script>
+<script src="{% static 'apartment/js/theme.js' %}"></script>
+</body>
+</html>

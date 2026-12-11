@@ -1,0 +1,1086 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- ===================================================== -->
+    <!-- عنوان -->
+    <!-- ===================================================== -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+
+            <h5 class="mb-0">
+                بدهی‌های واحد
+                <span id="unit-number-title"></span>
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <!-- ================================================= -->
+            <!-- پیام خطا -->
+            <!-- ================================================= -->
+
+            <div
+                id="error-message"
+                class="alert alert-danger d-none"
+            >
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- وضعیت بارگذاری -->
+            <!-- ================================================= -->
+
+            <div
+                id="loading-message"
+                class="alert alert-info"
+            >
+                در حال دریافت اطلاعات بدهی...
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- محتوای اصلی -->
+            <!-- ================================================= -->
+
+            <div id="debts-content" class="d-none">
+
+
+                <!-- ================================================= -->
+                <!-- خلاصه کلی -->
+                <!-- ================================================= -->
+
+                <div class="row mb-4">
+
+
+                    <!-- بدهی شارژ -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <div class="card border-primary h-100">
+
+                            <div class="card-body">
+
+                                <h6 class="text-primary">
+                                    بدهی شارژ ماهانه
+                                </h6>
+
+                                <h4
+                                    id="total-charge-debt"
+                                    class="mt-3"
+                                >
+                                    ۰ ریال
+                                </h4>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- بدهی هزینه ساختمان -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <div class="card border-warning h-100">
+
+                            <div class="card-body">
+
+                                <h6 class="text-warning">
+                                    بدهی هزینه‌های ساختمان
+                                </h6>
+
+                                <h4
+                                    id="total-building-debt"
+                                    class="mt-3"
+                                >
+                                    ۰ ریال
+                                </h4>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- کل بدهی -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <div class="card border-danger h-100">
+
+                            <div class="card-body">
+
+                                <h6 class="text-danger">
+                                    مجموع کل بدهی
+                                </h6>
+
+                                <h4
+                                    id="total-debt"
+                                    class="mt-3"
+                                >
+                                    ۰ ریال
+                                </h4>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- بدهی‌های شارژ ماهانه -->
+                <!-- ================================================= -->
+
+                <div class="card mb-4">
+
+                    <div class="card-header">
+
+                        <h5 class="mb-0">
+                            بدهی شارژ ماهانه
+                        </h5>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+
+                        <!-- جدول شارژ -->
+
+                        <div
+                            id="charge-table-container"
+                            class="table-responsive"
+                        >
+
+                            <table
+                                class="table table-bordered table-striped"
+                            >
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>
+                                            ردیف
+                                        </th>
+
+                                        <th>
+                                            عنوان
+                                        </th>
+
+                                        <th>
+                                            سال
+                                        </th>
+
+                                        <th>
+                                            ماه
+                                        </th>
+
+                                        <th>
+                                            تاریخ
+                                        </th>
+
+                                        <th>
+                                            مبلغ شارژ
+                                        </th>
+
+                                        <th>
+                                            پرداخت شده
+                                        </th>
+
+                                        <th>
+                                            مانده بدهی
+                                        </th>
+
+                                    </tr>
+
+                                </thead>
+
+
+                                <tbody
+                                    id="charge-debts-body"
+                                >
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <!-- پیام عدم بدهی شارژ -->
+
+                        <div
+                            id="no-charge-debt"
+                            class="alert alert-success d-none"
+                        >
+
+                            این واحد بابت شارژ ماهانه بدهی ندارد.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- ================================================= -->
+                <!-- بدهی‌های هزینه ساختمان -->
+                <!-- ================================================= -->
+
+                <div class="card mb-4">
+
+                    <div class="card-header">
+
+                        <h5 class="mb-0">
+                            بدهی هزینه‌های ساختمان
+                        </h5>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+
+                        <!-- جدول هزینه‌ها -->
+
+                        <div
+                            id="building-table-container"
+                            class="table-responsive"
+                        >
+
+                            <table
+                                class="table table-bordered table-striped"
+                            >
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>
+                                            ردیف
+                                        </th>
+
+                                        <th>
+                                            عنوان هزینه
+                                        </th>
+
+                                        <th>
+                                            نوع هزینه
+                                        </th>
+
+                                        <th>
+                                            تاریخ
+                                        </th>
+
+                                        <th>
+                                            ساعت
+                                        </th>
+
+                                        <th>
+                                            سهم واحد
+                                        </th>
+
+                                        <th>
+                                            پرداخت شده
+                                        </th>
+
+                                        <th>
+                                            مانده بدهی
+                                        </th>
+
+                                    </tr>
+
+                                </thead>
+
+
+                                <tbody
+                                    id="building-debts-body"
+                                >
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <!-- پیام عدم بدهی -->
+
+                        <div
+                            id="no-building-debt"
+                            class="alert alert-success d-none"
+                        >
+
+                            این واحد بابت هزینه‌های ساختمان بدهی ندارد.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- ================================================= -->
+                <!-- پیام تسویه کامل -->
+                <!-- ================================================= -->
+
+                <div
+                    id="no-any-debt"
+                    class="alert alert-success d-none"
+                >
+
+                    <strong>
+                        تسویه کامل
+                    </strong>
+
+                    <br>
+
+                    این واحد هیچ بدهی باز و پرداخت‌نشده‌ای ندارد.
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+document.addEventListener(
+    'DOMContentLoaded',
+    function () {
+
+        /*
+        =========================================================
+        دریافت unit_id
+        =========================================================
+
+        فرض شده URL به شکل زیر است:
+
+        /apartment/transaction-debts/?unit_id=1
+
+        اگر unit_id را از جای دیگری می‌گیری،
+        فقط این قسمت را تغییر بده.
+        */
+
+        const urlParams =
+            new URLSearchParams(
+                window.location.search
+            );
+
+        const unitId =
+            urlParams.get('unit_id');
+
+
+        /*
+        =========================================================
+        المان‌های صفحه
+        =========================================================
+        */
+
+        const loadingMessage =
+            document.getElementById(
+                'loading-message'
+            );
+
+        const errorMessage =
+            document.getElementById(
+                'error-message'
+            );
+
+        const debtsContent =
+            document.getElementById(
+                'debts-content'
+            );
+
+        const unitNumberTitle =
+            document.getElementById(
+                'unit-number-title'
+            );
+
+
+        /*
+        =========================================================
+        اگر unit_id وجود نداشت
+        =========================================================
+        */
+
+        if (!unitId) {
+
+            loadingMessage.classList.add(
+                'd-none'
+            );
+
+            errorMessage.textContent =
+                'شناسه واحد مشخص نشده است.';
+
+            errorMessage.classList.remove(
+                'd-none'
+            );
+
+            return;
+
+        }
+
+
+        /*
+        =========================================================
+        فرمت مبلغ
+        =========================================================
+        */
+
+        function formatNumber(
+            value
+        ) {
+
+            return Number(
+                value || 0
+            ).toLocaleString(
+                'fa-IR'
+            );
+
+        }
+
+
+        /*
+        =========================================================
+        تبدیل تاریخ میلادی به نمایش
+        =========================================================
+        */
+
+        function formatDate(
+            date
+        ) {
+
+            if (!date) {
+
+                return '-';
+
+            }
+
+            return date;
+
+        }
+
+
+        /*
+        =========================================================
+        دریافت اطلاعات API
+        =========================================================
+
+        مسیر API را با URL واقعی پروژه خودت
+        هماهنگ کن.
+
+        مثال:
+
+        /apartment/api/transaction-debts/
+        =========================================================
+        */
+
+fetch(
+    `{% url 'apartment:transaction_debts_api' %}?unit_id=${encodeURIComponent(unitId)}`,
+    {
+        method: 'GET',
+
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    }
+)
+
+        .then(
+            response => {
+
+                if (!response.ok) {
+
+                    return response.json()
+                        .then(
+                            data => {
+
+                                throw new Error(
+                                    data.error
+                                    ||
+                                    'خطا در دریافت اطلاعات بدهی.'
+                                );
+
+                            }
+                        );
+
+                }
+
+                return response.json();
+
+            }
+        )
+
+        .then(
+            data => {
+
+
+                /*
+                =================================================
+                مخفی کردن loading
+                =================================================
+                */
+
+                loadingMessage.classList.add(
+                    'd-none'
+                );
+
+
+                /*
+                =================================================
+                نمایش محتوای اصلی
+                =================================================
+                */
+
+                debtsContent.classList.remove(
+                    'd-none'
+                );
+
+
+                /*
+                =================================================
+                شماره واحد
+                =================================================
+                */
+
+                unitNumberTitle.textContent =
+                    ` - واحد ${data.unit_number}`;
+
+
+                /*
+                =================================================
+                خلاصه هزینه‌های ساختمان
+                =================================================
+                */
+
+                const buildingSummary =
+                    data.building_expenses_summary
+                    || {};
+
+                const buildingDebt =
+                    Number(
+                        buildingSummary.remaining
+                        || 0
+                    );
+
+
+                /*
+                =================================================
+                خلاصه شارژ
+                =================================================
+                */
+
+                const chargeSummary =
+                    data.charge
+                    || {};
+
+                const chargeDebt =
+                    Number(
+                        chargeSummary.remaining
+                        || 0
+                    );
+
+
+                /*
+                =================================================
+                مجموع بدهی
+                =================================================
+                */
+
+                const totalDebt =
+                    Number(
+                        data.total_debt
+                        || 0
+                    );
+
+
+                /*
+                =================================================
+                نمایش خلاصه
+                =================================================
+                */
+
+                document.getElementById(
+                    'total-charge-debt'
+                ).textContent =
+                    formatNumber(
+                        chargeDebt
+                    )
+                    + ' ریال';
+
+
+                document.getElementById(
+                    'total-building-debt'
+                ).textContent =
+                    formatNumber(
+                        buildingDebt
+                    )
+                    + ' ریال';
+
+
+                document.getElementById(
+                    'total-debt'
+                ).textContent =
+                    formatNumber(
+                        totalDebt
+                    )
+                    + ' ریال';
+
+
+
+                /*
+                =================================================
+                بدهی‌های شارژ
+                =================================================
+                */
+
+                const chargeDebts =
+                    data.charge
+                    &&
+                    Array.isArray(
+                        data.charge.debts
+                    )
+                    ?
+                    data.charge.debts
+                    :
+                    [];
+
+
+                const chargeBody =
+                    document.getElementById(
+                        'charge-debts-body'
+                    );
+
+
+                chargeBody.innerHTML =
+                    '';
+
+
+                if (
+                    chargeDebts.length === 0
+                ) {
+
+
+                    /*
+                    ---------------------------------------------
+                    بدون بدهی شارژ
+                    ---------------------------------------------
+                    */
+
+                    document
+                        .getElementById(
+                            'charge-table-container'
+                        )
+                        .classList.add(
+                            'd-none'
+                        );
+
+
+                    document
+                        .getElementById(
+                            'no-charge-debt'
+                        )
+                        .classList.remove(
+                            'd-none'
+                        );
+
+
+                }
+
+                else {
+
+
+                    /*
+                    ---------------------------------------------
+                    نمایش بدهی‌های شارژ
+                    ---------------------------------------------
+                    */
+
+                    document
+                        .getElementById(
+                            'charge-table-container'
+                        )
+                        .classList.remove(
+                            'd-none'
+                        );
+
+
+                    document
+                        .getElementById(
+                            'no-charge-debt'
+                        )
+                        .classList.add(
+                            'd-none'
+                        );
+
+
+                    chargeDebts.forEach(
+                        function (
+                            debt,
+                            index
+                        ) {
+
+
+                            const row =
+                                document.createElement(
+                                    'tr'
+                                );
+
+
+                            row.innerHTML = `
+
+                                <td>
+                                    ${
+                                        formatNumber(
+                                            index + 1
+                                        )
+                                    }
+                                </td>
+
+                                <td>
+                                    ${
+                                        debt.title
+                                        ||
+                                        'شارژ ماهانه'
+                                    }
+                                </td>
+
+                                <td>
+                                    ${
+                                        formatNumber(
+                                            debt.jalali_year
+                                        )
+                                    }
+                                </td>
+
+                                <td>
+                                    ${
+                                        formatNumber(
+                                            debt.jalali_month
+                                        )
+                                    }
+                                </td>
+
+                                <td>
+                                    ${
+                                        formatDate(
+                                            debt.charge_date
+                                        )
+                                    }
+                                </td>
+
+                                <td>
+                                    ${
+                                        formatNumber(
+                                            debt.share_amount
+                                        )
+                                    }
+                                    ریال
+                                </td>
+
+                                <td>
+                                    ${
+                                        formatNumber(
+                                            debt.paid_amount
+                                        )
+                                    }
+                                    ریال
+                                </td>
+
+                                <td class="text-danger fw-bold">
+                                    ${
+                                        formatNumber(
+                                            debt.remaining_amount
+                                        )
+                                    }
+                                    ریال
+                                </td>
+
+                            `;
+
+
+                            chargeBody.appendChild(
+                                row
+                            );
+
+                        }
+                    );
+
+                }
+
+
+
+                /*
+                =================================================
+                بدهی‌های هزینه ساختمان
+                =================================================
+                */
+
+                const buildingDebts =
+                    Array.isArray(
+                        data.building_expenses
+                    )
+                    ?
+                    data.building_expenses
+                    :
+                    [];
+
+
+                const buildingBody =
+                    document.getElementById(
+                        'building-debts-body'
+                    );
+
+
+                buildingBody.innerHTML =
+                    '';
+
+
+                if (
+                    buildingDebts.length === 0
+                ) {
+
+
+                    /*
+                    ---------------------------------------------
+                    بدون بدهی هزینه ساختمان
+                    ---------------------------------------------
+                    */
+
+                    document
+                        .getElementById(
+                            'building-table-container'
+                        )
+                        .classList.add(
+                            'd-none'
+                        );
+
+
+                    document
+                        .getElementById(
+                            'no-building-debt'
+                        )
+                        .classList.remove(
+                            'd-none'
+                        );
+
+
+                }
+
+                else {
+
+
+                    /*
+                    ---------------------------------------------
+                    نمایش بدهی‌های هزینه ساختمان
+                    ---------------------------------------------
+                    */
+
+                    document
+                        .getElementById(
+                            'building-table-container'
+                        )
+                        .classList.remove(
+                            'd-none'
+                        );
+
+
+                    document
+                        .getElementById(
+                            'no-building-debt'
+                        )
+                        .classList.add(
+                            'd-none'
+                        );
+
+
+                    buildingDebts.forEach(
+                        function (
+                            debt,
+                            index
+                        ) {
+
+
+                            const row =
+                                document.createElement(
+                                    'tr'
+                                );
+
+
+                            row.innerHTML = `
+
+                                <td>
+                                    ${
+                                        formatNumber(
+                                            index + 1
+                                        )
+                                    }
+                                </td>
+
+                                <td>
+                                    ${
+                                        debt.title
+                                        ||
+                                        '-'
+                                    }
+                                </td>
+
+                                <td>
+                                    ${
+                                        debt.expense_type_display
+                                        ||
+                                        '-'
+                                    }
+                                </td>
+
+                                <td>
+                                    ${
+                                        formatDate(
+                                            debt.date
+                                        )
+                                    }
+                                </td>
+
+                                <td>
+                                    ${
+                                        debt.time
+                                        ||
+                                        '-'
+                                    }
+                                </td>
+
+                                <td>
+                                    ${
+                                        formatNumber(
+                                            debt.share_amount
+                                        )
+                                    }
+                                    ریال
+                                </td>
+
+                                <td>
+                                    ${
+                                        formatNumber(
+                                            debt.paid_amount
+                                        )
+                                    }
+                                    ریال
+                                </td>
+
+                                <td class="text-danger fw-bold">
+                                    ${
+                                        formatNumber(
+                                            debt.remaining_amount
+                                        )
+                                    }
+                                    ریال
+                                </td>
+
+                            `;
+
+
+                            buildingBody.appendChild(
+                                row
+                            );
+
+                        }
+                    );
+
+                }
+
+
+
+                /*
+                =================================================
+                اگر هیچ بدهی وجود ندارد
+                =================================================
+                */
+
+                if (
+                    !data.has_any_debt
+                ) {
+
+                    document
+                        .getElementById(
+                            'no-any-debt'
+                        )
+                        .classList.remove(
+                            'd-none'
+                        );
+
+                }
+
+                else {
+
+                    document
+                        .getElementById(
+                            'no-any-debt'
+                        )
+                        .classList.add(
+                            'd-none'
+                        );
+
+                }
+
+            }
+        )
+
+        .catch(
+            error => {
+
+
+                /*
+                =================================================
+                مخفی کردن loading
+                =================================================
+                */
+
+                loadingMessage.classList.add(
+                    'd-none'
+                );
+
+
+                /*
+                =================================================
+                نمایش خطا
+                =================================================
+                */
+
+                errorMessage.textContent =
+                    error.message
+                    ||
+                    'خطایی در دریافت اطلاعات رخ داد.';
+
+
+                errorMessage.classList.remove(
+                    'd-none'
+                );
+
+            }
+        );
+
+    }
+);
+
+</script>
+
+{% endblock %}

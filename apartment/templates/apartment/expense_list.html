@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% load i18n %}
+{% load jalali_tags %}
+
+{% block content %}
+<div class="container-fluid" style="background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1 text-white" style="font-size: 1.6rem;">{% translate "لیست هزینه‌های عمومی" %}</h2>
+            <p class="text-muted small">{% translate "مشاهده و مدیریت هزینه‌های ثبت شده ساختمان" %}</p>
+        </div>
+        <a href="{% url 'apartment:expense_create' %}" class="btn btn-success btn-action-friendly" style="border-radius: 10px;">
+            <i class="fas fa-file-invoice-dollar ms-1"></i> {% translate "ثبت هزینه جدید" %}
+        </a>
+    </div>
+
+    <div class="card shadow-lg" style="background-color: #1e1e1e; border: 1px solid #333; border-radius: 20px; overflow: hidden;">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0" style="--bs-table-bg: transparent;">
+                <thead>
+                    <tr class="text-muted small" style="border-bottom: 2px solid #333;">
+                        <th class="py-3 px-4">{% translate "عنوان هزینه" %}</th>
+                        <th class="py-3">{% translate "نوع" %}</th>
+                        <th class="py-3">{% translate "مبلغ کل (ریال)" %}</th>
+                        <th class="py-3">{% translate "روش تقسیم" %}</th>
+                        <th class="py-3">{% translate "فاکتور/فیش" %}</th>
+                        <th class="py-3">{% translate "تاریخ ثبت" %}</th>
+                        <th class="py-3 text-center">{% translate "عملیات" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr style="border-bottom: 1px solid #2a2a2a; vertical-align: middle;">
+                        <td class="py-3 px-4 fw-bold">{% translate expense.title %}</td>
+                        <td>
+                            <span class="badge bg-info text-dark fw-bold" style="font-size: 0.8rem;">
+                                {% translate expense.get_expense_type_display %}
+                            </span>
+                        </td>
+                        <td class="text-success fw-bold">{{ expense.amount|intcomma|local_digits }}</td>
+
+                        <td class="small">
+                            {% if expense.split_method == 'direct' %}
+                                <span class="badge bg-primary-subtle text-primary">
+                                    {% translate expense.get_split_method_display %}
+                                </span>
+                            {% elif expense.split_method == 'equal' %}
+                                <span class="badge bg-info-subtle text-info">
+                                    {% translate expense.get_split_method_display %}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-light">
+                                    {% translate expense.get_split_method_display %}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if expense.attachment %}
+                                <a href="{{ expense.attachment.url }}" target="_blank" class="text-warning text-decoration-none small">
+                                    <i class="fas fa-image fa-lg"></i> {% translate "مشاهده تصویر" %}
+                                </a>
+                            {% else %}
+                                <span class="text-muted small" style="opacity: 0.5;">{% translate "ندارد" %}</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            <div class="d-flex flex-column align-items-center justify-content-center" style="min-width: 100px;">
+                                <div class="d-flex align-items-center mb-1">
+                                    <span class="fw-bold text-white" style="font-family: 'Tahoma', sans-serif; letter-spacing: 1px;">
+                                        {% local_date expense.date %}
+                                    </span>
+                                    <i class="far fa-calendar-alt ms-2 text-muted" style="font-size: 0.8rem;"></i>
+                                </div>
+
+                                <div class="d-flex align-items-center bg-dark px-2 py-1 rounded-pill" style="border: 1px solid #333;">
+                                    <small class="text-info" style="font-family: 'monospace'; font-size: 0.85rem;">
+                                        {{ expense.time|local_time:"H:i:s"|default:"--:--" }}
+                                    </small>
+                                    <i class="far fa-clock ms-2 text-info" style="font-size: 0.75rem;"></i>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                {% if expense.split_method != 'direct' %}
+                                <a href="{% url 'apartment:expense_distribution' expense.pk %}" class="btn btn-sm btn-outline-warning" title="{% translate 'ریز محاسبات تسهیم واحدها' %}">
+                                    <i class="fas fa-calculator"></i> {% translate "سهم واحدها" %}
+                                </a>
+                                {% endif %}
+
+                                <a href="{% url 'apartment:expense_edit' expense.pk %}" class="btn btn-sm btn-outline-info" title="{% translate 'ویرایش' %}">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+
+                                <a href="{% url 'apartment:expense_delete' expense.pk %}" class="btn btn-sm btn-outline-danger" title="{% translate 'حذف' %}">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="fas fa-info-circle mb-2 d-block" style="font-size: 2rem;"></i>
+                            {% translate "هیچ هزینه‌ای تاکنون ثبت نشده است." %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* افکت هاور روی آیکون تصویر */
+    .text-warning:hover {
+        color: #ffc107 !important;
+        text-shadow: 0 0 5px rgba(255, 193, 7, 0.5);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% load i18n %}
+{% load static %}
+{% if show_language_switcher %}
+<div class="dropdown language-switcher">
+    <button class="icon-btn" type="button" id="languageMenuButton"
+            data-bs-toggle="dropdown" aria-expanded="false"
+            title="{% translate 'تغییر زبان' %}"
+            aria-label="{% translate 'تغییر زبان' %}">
+        <i class="fas fa-language"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end language-menu" aria-labelledby="languageMenuButton">
+        <li class="language-menu-title">
+            <i class="fas fa-globe"></i>
+            <span>{% translate "زبان / Language" %}</span>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        {% for option in language_options %}
+        <li>
+            <form method="post" action="{% url 'set_language' %}" class="language-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" name="language" value="{{ option.code }}"
+                        class="dropdown-item language-item{% if option.code == current_language %} active{% endif %}">
+                    <img src="{% static option.flag %}" alt="{{ option.label }}" class="language-flag" width="24" height="16">
+                    <span class="language-short">{{ option.short }}</span>
+                    <span class="language-label">{{ option.label }}</span>
+                    {% if option.code == current_language %}
+                        <i class="fas fa-check language-check"></i>
+                    {% endif %}
+                </button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}

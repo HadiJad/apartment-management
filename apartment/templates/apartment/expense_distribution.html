@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container-fluid" style="direction: rtl; background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1 text-white" style="font-size: 1.6rem;">ریز محاسبات سهم واحدها</h2>
+            <p class="text-muted small">مشاهده جزئیات تقسیم هزینه برای: {{ expense.title }}</p>
+        </div>
+        <a href="{% url 'apartment:expense_list' %}" class="btn btn-outline-secondary" style="border-radius: 10px;">
+            <i class="fas fa-arrow-right ms-1"></i> بازگشت به لیست
+        </a>
+    </div>
+
+    <div class="card shadow-lg" style="background-color: #1e1e1e; border: 1px solid #333; border-radius: 20px; overflow: hidden;">
+        <div class="card-header" style="background-color: #252525; border-bottom: 1px solid #333; padding: 20px;">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0 text-white"><i class="fas fa-calculator ms-2 text-warning"></i> جزئیات تسهیم هزینه</h5>
+                </div>
+                <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                    <span class="badge bg-success text-white px-3 py-2" style="font-size: 0.9rem;">مبلغ کل: {{ expense.amount|intcomma }} ریال</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row mb-4">
+                <div class="col-md-6 mb-2">
+                    <div class="p-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid #333;">
+                        <span class="text-muted small d-block">تاریخ فاکتور:</span>
+                        <strong class="text-white">{{ expense.get_jalali_date }}</strong>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <div class="p-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid #333;">
+                        <span class="text-muted small d-block">روش محاسبه سیستم:</span>
+                        <strong class="text-info">{{ expense.get_split_method_display }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0" style="--bs-table-bg: transparent;">
+                    <thead>
+                        <tr class="text-muted small" style="border-bottom: 2px solid #333;">
+                            <th class="py-3 px-4">شماره واحد</th>
+                            <th class="py-3">نام ساکن / مالک</th>
+                            <th class="py-3"مبنای محاسبه هنگام ثبت</th>
+                            <th class="py-3">سهم تخصیص یافته (ریال)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in distribution_list %}
+                        <tr style="border-bottom: 1px solid #2a2a2a; vertical-align: middle;">
+                            <td class="py-3 px-4 fw-bold">واحد {{ item.unit_number }}</td>
+                            <td>{{ item.owner_name }}</td>
+                            <td class="text-muted small">{{ item.basis_text }}</td>
+                            <td class="fw-bold text-success">{{ item.share_amount|intcomma }} ریال</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 pt-3 border-top border-secondary text-start">
+                <button onclick="window.print();" class="btn btn-outline-light" style="border-radius: 10px;">
+                    <i class="fas fa-print ms-1"></i> چاپ صورت‌حساب
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

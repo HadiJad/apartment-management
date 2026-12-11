@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqbpro
+.env
+.env.*
+media/
+staticfiles/
+*.log

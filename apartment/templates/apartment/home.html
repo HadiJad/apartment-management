@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% load i18n %}
+{% load jalali_tags %}
+{% block content %}
+<div class="container-fluid" style="background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
+
+    {% if user.is_superuser %}
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-white mb-0">{% translate "داشبورد مدیریت" %}</h2>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="card p-3 border-0 shadow-lg" style="background-color: #1e1e1e; border-radius: 16px;">
+                    <p class="text-muted mb-1 small">{% translate "تعداد واحدها" %}</p>
+                    <h4 class="fw-bold text-white">{% blocktrans with number=total_units|local_digits %}{{ number }} واحد{% endblocktrans %}</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-0 shadow-lg" style="background-color: #1e1e1e; border-radius: 16px;">
+                    <p class="text-muted mb-1 small">{% translate "تعداد ساکنین" %}</p>
+                    <h4 class="fw-bold text-white">{% blocktrans with number=total_residents|local_digits %}{{ number }} نفر{% endblocktrans %}</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-0 shadow-lg" style="background-color: #1e1e1e; border-radius: 16px;">
+                    <p class="text-muted mb-1 small">{% translate "مجموع بدهی واحدها" %}</p>
+                    <h4 class="fw-bold text-danger">{% blocktrans with amount=total_debt|intcomma|local_digits %}{{ amount }} ریال{% endblocktrans %}</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-0 shadow-lg" style="background-color: #1e1e1e; border-radius: 16px;">
+                    <p class="text-muted mb-1 small">{% translate "موجودی صندوق" %}</p>
+                    <h4 class="fw-bold text-success">{% blocktrans with amount=total_balance|intcomma|local_digits %}{{ amount }} ریال{% endblocktrans %}</h4>
+                </div>
+            </div>
+        </div>
+    {% else %}
+
+        <div class="mt-4">
+            {% include 'apartment/rules_list.html' %}
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

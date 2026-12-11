@@ -1,0 +1,30 @@
+<style>
+    @media print {
+        /* مخفی کردن المان‌های اضافی در پرینت */
+        .sidebar, .btn, form, .text-end, .no-print {
+            display: none !important;
+        }
+        
+        /* تنظیم محتوای اصلی برای کل صفحه */
+        .main-content {
+            margin-right: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+        }
+
+        /* بهبود ظاهر جدول در چاپ */
+        table {
+            width: 100% !important;
+            border: 1px solid #000 !important;
+        }
+        
+        th, td {
+            border: 1px solid #ddd !important;
+            color: #000 !important;
+        }
+
+        body {
+            background-color: white !important;
+        }
+    }
+</style>
