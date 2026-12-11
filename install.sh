@@ -62,7 +62,6 @@ fi
 
 # shellcheck disable=SC1091
 source "$VENV_DIR/bin/activate"
-python -m pip install --quiet --upgrade pip || true
 
 # ------------------------------------------------------------
 # 2) نصب آفلاین بسته‌ها
