@@ -25,42 +25,51 @@ A Django application for apartment and building management:
 
 ---
 
-## 2. Directory structure
+## ۲. Directory structure
+
+The install/run scripts live in the parent folder, one level above the
+project root:
 
 ```
-Project_apartment_management/
-├── manage.py
-├── requirements.txt          # Python dependencies
-├── install.sh                # offline install + systemd service
+Apartment/                        # parent folder
+├── install.sh                    # offline install + systemd service
 ├── start.sh / stop.sh / restart.sh / uninstall.sh
-├── wheels/                   # local .whl files for offline install
-├── locale/en/...             # English translation (django.po / django.mo)
-├── docs/
-│   ├── README.fa.md
-│   └── README.en.md
-├── Project_apartment_management/   # project configuration
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── apartment/                # main application
-│   ├── models.py
-│   ├── views.py
-│   ├── urls.py
-│   ├── admin.py
-│   ├── context_processors.py
-│   ├── debt_calculator.py
-│   ├── widgets.py
-│   ├── templatetags/jalali_tags.py
-│   ├── migrations/
-│   ├── templates/
-│   │   ├── base.html
-│   │   └── apartment/...
-│   └── static/
-│       ├── apartment/css/theme.css
-│       ├── apartment/js/...
-│       └── persian-timepicker/...
-└── media/                    # uploaded files (never commit)
+├── venv/                         # virtual environment (created by install.sh)
+└── Project_apartment_management/ # project root
+    ├── manage.py
+    ├── requirements.txt          # Python dependencies
+    ├── wheels/                   # local .whl files for offline install
+    ├── locale/en/...             # English translation (django.po / django.mo)
+    ├── docs/
+    │   ├── README.fa.md
+    │   └── README.en.md
+    ├── Project_apartment_management/   # project configuration
+    │   ├── settings.py
+    │   ├── urls.py
+    │   └── wsgi.py
+    ├── apartment/                # main application
+    │   ├── models.py
+    │   ├── views.py
+    │   ├── urls.py
+    │   ├── admin.py
+    │   ├── context_processors.py
+    │   ├── debt_calculator.py
+    │   ├── widgets.py
+    │   ├── templatetags/jalali_tags.py
+    │   ├── migrations/
+    │   ├── templates/
+    │   │   ├── base.html
+    │   │   └── apartment/...
+    │   └── static/
+    │       ├── apartment/css/theme.css
+    │       ├── apartment/js/...
+    │       └── persian-timepicker/...
+    └── media/                    # uploaded files (never commit)
 ```
+
+The scripts automatically locate the project folder as
+`Project_apartment_management` next to themselves, so no manual path
+configuration is needed.
 
 ---
 
@@ -89,7 +98,7 @@ Project_apartment_management/
 1. Edit the model in `models.py`.
 2. Run:
    ```bash
-   source venv/bin/activate
+   source ../venv/bin/activate
    python manage.py makemigrations apartment
    python manage.py migrate
    ```
@@ -201,7 +210,7 @@ so both calendar formats are accepted.
 1. Mark the template string: `{% translate "Persian text" %}`.
 2. Run:
    ```bash
-   source venv/bin/activate
+   source ../venv/bin/activate
    python manage.py makemessages -l en
    ```
 3. Fill in `locale/en/LC_MESSAGES/django.po`.
@@ -277,15 +286,15 @@ will automatically use the new logic.
 ### Install
 
 ```bash
-cd Project_apartment_management
+cd /path/to/Apartment      # parent folder containing the scripts and project
 bash install.sh
 ```
 
 The script automatically:
 
-1. Creates the `venv` virtual environment.
-2. Installs packages from `wheels/` **without internet**.
-3. Generates `.env` and a random secret key.
+1. Creates the `venv` virtual environment in the parent folder.
+2. Installs packages from `Project_apartment_management/wheels/` **without internet**.
+3. Generates `.env` and a random secret key inside the project folder.
 4. Runs `migrate` and `collectstatic`.
 5. Creates `/etc/systemd/system/django_apratment.service`.
 6. Enables and starts the service.
@@ -294,6 +303,7 @@ Create the superuser after installation:
 
 ```bash
 source venv/bin/activate
+cd Project_apartment_management
 python manage.py createsuperuser
 ```
 
@@ -319,7 +329,9 @@ bash uninstall.sh --purge  # also removes venv and staticfiles
 ### Manual run (development)
 
 ```bash
+cd /path/to/Apartment
 source venv/bin/activate
+cd Project_apartment_management
 python manage.py runserver 0.0.0.0:8000
 ```
 

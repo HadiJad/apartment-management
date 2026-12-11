@@ -439,28 +439,37 @@ def home(request):
     context = {'today_date': jdatetime.datetime.now().strftime('%Y/%m/%d')}
     # فقط اگر مدیر است، محاسبات را انجام بده
     if request.user.is_superuser:
+        total_units_income = (
+            Transaction.objects.aggregate(Sum('amount'))['amount__sum'] or 0
+        )
+        # محاسبه بدهی واقعی هر واحد بر اساس شارژها و سهم هزینه‌های پرداخت‌نشده
+        total_unit_debt = 0
+        for unit in Unit.objects.all():
+            result = calculate_unit_debts(unit)
+            total_unit_debt += result.get('total_debt', 0) or 0
+
+        # موجودی صندوق = خالص درآمد منهای بدهی‌ها
+        net_balance = total_units_income - total_unit_debt
+
         context.update({
             'total_units': Unit.objects.count(),
             'total_residents': Unit.objects.aggregate(Sum('family_members_count'))['family_members_count__sum'] or 0,
             'total_expenses': BuildingExpense.objects.aggregate(Sum('amount'))['amount__sum'] or 0,
-            'total_balance': Transaction.objects.aggregate(Sum('amount'))['amount__sum'] or 0,
+            'total_income': total_units_income,
+            'total_balance': net_balance,
+            'total_debt': total_unit_debt,
         })
-        # محاسبه بدهی
-        total_expenses = context['total_expenses']
-        total_income = context['total_balance']
-        total_debt = total_expenses - total_income
-        context['total_debt'] = total_debt if total_debt > 0 else 0
     return render(request, 'apartment/home.html', context)
 @login_required(login_url='apartment:login')
 def unit_list_view(request):
     units = Unit.objects.all().order_by('unit_number')
-    total_building_expenses = BuildingExpense.objects.aggregate(Sum('amount'))['amount__sum'] or 0
-    total_units_count = units.count()
-    share_per_unit = total_building_expenses / total_units_count if total_units_count > 0 else 0
     for unit in units:
-        unit_payments = Transaction.objects.filter(unit=unit).aggregate(Sum('amount'))['amount__sum'] or 0
-        unit.debt = share_per_unit - unit_payments
-        if unit.debt < 0: unit.debt = 0
+        result = calculate_unit_debts(unit)
+        debt = result.get('total_debt', 0) or 0
+        # گرد کردن به نزدیک‌ترین ریال و حذف مقادیر منفی
+        unit.current_debt = max(0, round(debt))
+        # برای سازگاری با قالب‌های قبلی
+        unit.debt = unit.current_debt
     return render(request, 'apartment/unit_list.html', {'units': units})
 @login_required(login_url='apartment:login')
 def unit_create_view(request):

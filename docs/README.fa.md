@@ -27,40 +27,49 @@
 
 ## ۲. ساختار پوشه‌ها
 
+اسکریپت‌های نصب و اجرا در پوشه والد پروژه قرار دارند؛ یعنی یک سطح
+بالاتر از پوشه اصلی پروژه:
+
 ```
-Project_apartment_management/
-├── manage.py
-├── requirements.txt          # وابستگی‌های پایتون
-├── install.sh                # نصب آفلاین + ساخت سرویس systemd
+Apartment/                        # پوشه والد
+├── install.sh                    # نصب آفلاین + ساخت سرویس systemd
 ├── start.sh / stop.sh / restart.sh / uninstall.sh
-├── wheels/                   # فایل‌های whl برای نصب بدون اینترنت
-├── locale/en/...             # ترجمه انگلیسی (django.po / django.mo)
-├── docs/
-│   ├── README.fa.md
-│   └── README.en.md
-├── Project_apartment_management/   # تنظیمات اصلی پروژه
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── apartment/                # اپلیکیشن اصلی
-│   ├── models.py
-│   ├── views.py
-│   ├── urls.py
-│   ├── admin.py
-│   ├── context_processors.py
-│   ├── debt_calculator.py
-│   ├── widgets.py
-│   ├── templatetags/jalali_tags.py
-│   ├── migrations/
-│   ├── templates/
-│   │   ├── base.html
-│   │   └── apartment/...
-│   └── static/
-│       ├── apartment/css/theme.css
-│       ├── apartment/js/...
-│       └── persian-timepicker/...
-└── media/                    # فایل‌های آپلودی (نباید در گیت باشد)
+├── venv/                         # محیط مجازی (توسط install.sh ساخته می‌شود)
+└── Project_apartment_management/ # پوشه اصلی پروژه
+    ├── manage.py
+    ├── requirements.txt          # وابستگی‌های پایتون
+    ├── wheels/                   # فایل‌های whl برای نصب بدون اینترنت
+    ├── locale/en/...             # ترجمه انگلیسی (django.po / django.mo)
+    ├── docs/
+    │   ├── README.fa.md
+    │   └── README.en.md
+    ├── Project_apartment_management/   # تنظیمات اصلی پروژه
+    │   ├── settings.py
+    │   ├── urls.py
+    │   └── wsgi.py
+    ├── apartment/                # اپلیکیشن اصلی
+    │   ├── models.py
+    │   ├── views.py
+    │   ├── urls.py
+    │   ├── admin.py
+    │   ├── context_processors.py
+    │   ├── debt_calculator.py
+    │   ├── widgets.py
+    │   ├── templatetags/jalali_tags.py
+    │   ├── migrations/
+    │   ├── templates/
+    │   │   ├── base.html
+    │   │   └── apartment/...
+    │   └── static/
+    │       ├── apartment/css/theme.css
+    │       ├── apartment/js/...
+    │       └── persian-timepicker/...
+    └── media/                    # فایل‌های آپلودی (نباید در گیت باشد)
 ```
+
+اسکریپت‌ها پوشه پروژه را به‌صورت خودکار در مسیر
+`Project_apartment_management` کنار خود پیدا می‌کنند؛ بنابراین لازم
+نیست مسیرها را دستی تنظیم کنید.
 
 ---
 
@@ -89,7 +98,7 @@ Project_apartment_management/
 1. مدل را در `models.py` تغییر دهید.
 2. اجرا کنید:
    ```bash
-   source venv/bin/activate
+   source ../venv/bin/activate
    python manage.py makemigrations apartment
    python manage.py migrate
    ```
@@ -202,7 +211,7 @@ localized_number(value)          # عدد با ارقام مناسب زبان
 1. در قالب از `{% translate "متن فارسی" %}` استفاده کنید.
 2. اجرا کنید:
    ```bash
-   source venv/bin/activate
+   source ../venv/bin/activate
    python manage.py makemessages -l en
    ```
 3. فایل `locale/en/LC_MESSAGES/django.po` را تکمیل کنید.
@@ -279,15 +288,15 @@ localized_number(value)          # عدد با ارقام مناسب زبان
 ### نصب
 
 ```bash
-cd Project_apartment_management
+cd /path/to/Apartment      # پوشه والد که اسکریپت‌ها و پروژه در آن هستند
 bash install.sh
 ```
 
 اسکریپت به‌صورت خودکار:
 
-1. محیط مجازی `venv` می‌سازد.
-2. بسته‌ها را از پوشه `wheels/` **بدون اینترنت** نصب می‌کند.
-3. فایل `.env` و کلید امنیتی می‌سازد.
+1. محیط مجازی `venv` را در پوشه والد می‌سازد.
+2. بسته‌ها را از پوشه `Project_apartment_management/wheels/` **بدون اینترنت** نصب می‌کند.
+3. فایل `.env` و کلید امنیتی را در پوشه پروژه می‌سازد.
 4. `migrate` و `collectstatic` اجرا می‌کند.
 5. سرویس `/etc/systemd/system/django_apratment.service` را می‌سازد.
 6. سرویس را enable و start می‌کند.
@@ -296,6 +305,7 @@ bash install.sh
 
 ```bash
 source venv/bin/activate
+cd Project_apartment_management
 python manage.py createsuperuser
 ```
 
@@ -321,7 +331,9 @@ bash uninstall.sh --purge  # venv و staticfiles هم حذف می‌شوند
 ### اجرای دستی (توسعه)
 
 ```bash
+cd /path/to/Apartment
 source venv/bin/activate
+cd Project_apartment_management
 python manage.py runserver 0.0.0.0:8000
 ```
 

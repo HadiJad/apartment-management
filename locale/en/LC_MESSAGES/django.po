@@ -432,12 +432,12 @@ msgid "بررسی وضعیت بدهی‌ها به تفکیک عناوین هزی
 msgstr "Review debts by building expense category"
 
 #: apartment/templates/apartment/unpaid_report.html:22
-msgid "بازه تاریخ گزارش"
-msgstr "Report date range"
+msgid "بازه تاریخی"
+msgstr "Date range"
 
 #: apartment/templates/apartment/unpaid_report.html:23
-msgid "برای محدود کردن گزارش، بازه زمانی را انتخاب کنید"
-msgstr "Select a date range to limit the report"
+msgid "برای محدود کردن گزارش، بازه تاریخی را انتخاب کنید و دکمه اعمال را فشار دهید"
+msgstr "Select a date range to limit the report and press Apply"
 
 #: apartment/templates/apartment/unpaid_report.html:34
 msgid "تاریخ شروع"

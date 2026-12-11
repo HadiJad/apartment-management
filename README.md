@@ -20,14 +20,19 @@ payments, and unpaid reports.
 
 ## Quick start (offline) / شروع سریع
 
+The installer scripts live in the parent folder, next to the project:
+
 ```bash
-cd Project_apartment_management
+cd /path/to/Apartment          # parent of Project_apartment_management
 bash install.sh
 source venv/bin/activate
+cd Project_apartment_management
 python manage.py createsuperuser
 ```
 
 Then open `http://<server-ip>:8000/`.
+
+Service management is also run from the parent folder:
 
 ```bash
 bash start.sh      # start
@@ -36,8 +41,8 @@ bash restart.sh    # restart
 bash uninstall.sh  # remove service (keeps data)
 ```
 
-All dependencies are vendored in `wheels/`; no internet connection is
-required during installation.
+All dependencies are vendored in `Project_apartment_management/wheels/`; no
+internet connection is required during installation.
 
 ---
 
