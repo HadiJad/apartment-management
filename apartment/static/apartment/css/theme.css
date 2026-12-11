@@ -1056,3 +1056,17 @@ html[data-theme="light"] .persian-datepicker {
     background-color: #ffffff !important;
     color: #1b1f24 !important;
 }
+
+/* ============================================================
+   سازگاری چیدمان با حالت چپ‌به‌راست (English)
+   برخی قالب‌ها direction: rtl را به‌صورت inline دارند.
+   ============================================================ */
+html[dir="ltr"] [style*="direction: rtl"],
+html[dir="ltr"] [style*="direction:rtl"] {
+    direction: ltr !important;
+}
+
+html[dir="ltr"] .allocation-page,
+html[dir="ltr"] .rtl-page {
+    direction: ltr;
+}

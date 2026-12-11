@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load humanize %}
+{% load jalali_tags %}
 
 {% block content %}
 <div class="container-fluid" style="direction: rtl; background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
@@ -31,7 +32,7 @@
                 <div class="col-md-6 mb-2">
                     <div class="p-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid #333;">
                         <span class="text-muted small d-block">تاریخ فاکتور:</span>
-                        <strong class="text-white">{{ expense.get_jalali_date }}</strong>
+                        <strong class="text-white">{% local_date expense.date %}</strong>
                     </div>
                 </div>
                 <div class="col-md-6 mb-2">

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load jalali_tags %}
 
 {% block content %}
 
@@ -381,14 +382,14 @@
 
                                     <td>
 
-                                        {{ transaction.get_jalali_date }}
+                                        {% local_date transaction.transaction_date %}
 
                                     </td>
 
 
                                     <td>
 
-                                        {{ transaction.transaction_time|time:"H:i" }}
+                                        {{ transaction.transaction_time|local_time:"H:i" }}
 
                                     </td>
 
