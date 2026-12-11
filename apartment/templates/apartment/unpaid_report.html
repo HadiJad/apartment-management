@@ -296,7 +296,7 @@
 
 <script>
 (function($) {
-    var isFa = !window.AP_I18N || window.AP_I18N.isFa;
+    var isFa = (document.documentElement.getAttribute('data-active-language') || 'fa').indexOf('fa') === 0;
 
     if (isFa) {
         $('#startDate').persianDatepicker({
