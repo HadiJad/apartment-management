@@ -104,7 +104,7 @@
         'موجودی صندوق': 'Fund balance',
         'واحد': 'Unit',
         'نفر': 'people',
-        'ریال': 'IRR',
+        'ریال': '$',
 
         /* ---------- واحدها ---------- */
         'مدیریت واحدها': 'Unit management',
@@ -120,6 +120,7 @@
         'تعداد نفرات': 'Residents',
         'متراژ': 'Area',
         'بدهی فعلی': 'Current debt',
+        'بدهی فعلی (ریال)': 'Current debt ($)',
         'بدهکار': 'Debtor',
         'نام': 'First name',
         'نام خانوادگی': 'Last name',
@@ -143,8 +144,8 @@
         'ثبت تراکنش': 'Record transaction',
         'ثبت تراکنش جدید': 'Record new transaction',
         'نوع تراکنش': 'Transaction type',
-        'مبلغ (ریال)': 'Amount (IRR)',
-        'مبلغ کل (ریال)': 'Total amount (IRR)',
+        'مبلغ (ریال)': 'Amount ($)',
+        'مبلغ کل (ریال)': 'Total amount ($)',
         'حداقل مبلغ': 'Minimum amount',
         'حداکثر مبلغ': 'Maximum amount',
         'شماره پیگیری': 'Tracking code',
@@ -220,7 +221,7 @@
         'مانده': 'Remaining',
         'مانده بدهی': 'Remaining debt',
         'مبلغ': 'Amount',
-        'مبلغ شارژ (ریال) - اختیاری': 'Charge amount (IRR) - optional',
+        'مبلغ شارژ (ریال) - اختیاری': 'Charge amount ($) - optional',
         'در صورت خالی بودن، مبلغ پیش‌فرض هر واحد استفاده می‌شود': 'If empty, each unit’s default charge is used',
         'در صورتی که مبلغ را وارد نکنید، از مقدار شارژ ماهانه هر واحد استفاده می‌شود.': 'If you do not enter an amount, each unit’s monthly charge value is used.',
         'سال (شمسی)': 'Year (Jalali)',
@@ -277,7 +278,7 @@
         { re: /^([\d۰-۹]+)\s*واحد$/, to: function (m) { return toLatinDigits(m[1]) + ' units'; } },
         { re: /^([\d۰-۹]+)\s*نفر$/, to: function (m) { return toLatinDigits(m[1]) + ' people'; } },
         { re: /^([\d۰-۹]+)\s*تراکنش ثبت شده$/, to: function (m) { return toLatinDigits(m[1]) + ' transactions recorded'; } },
-        { re: /^(.+)\s*ریال$/, to: function (m) { return toLatinDigits(m[1]) + ' IRR'; } },
+        { re: /^(.+)\s*ریال$/, to: function (m) { return toLatinDigits(m[1]) + ' $'; } },
         { re: /^شارژ ماه\s+(.+)\s+سال\s+(.+)\s+برای\s+(.+)\s+واحد ایجاد شد\.?$/, to: function (m) {
             return 'Charge for month ' + toLatinDigits(m[1]) + ', year ' + toLatinDigits(m[2]) + ' created for ' + toLatinDigits(m[3]) + ' units.';
         } },

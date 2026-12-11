@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load jalali_tags %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'persian-timepicker/persian-timepicker.css' %}">
 <div class="container-fluid" style="direction: rtl; background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
@@ -36,7 +37,7 @@
             {% for unit in units %}
                 <option value="{{ unit.id }}"
                     data-card-number="{{ unit.bank_card_number|default:'' }}">
-                واحد {{ unit.unit_number }}
+                واحد {{ unit.unit_number|local_digits }}
                 {% if unit.first_name or unit.last_name %}
                     - {{ unit.first_name }}
                     {{ unit.last_name }}
@@ -48,7 +49,7 @@
                                 <option value="{{ request.user.unit.id }}"
         data-card-number="{{ request.user.unit.bank_card_number|default:'' }}"
         selected>
-                                    واحد {{ request.user.unit.unit_number }}
+                                    واحد {{ request.user.unit.unit_number|local_digits }}
                                     {% if request.user.unit.first_name or request.user.unit.last_name %}
                                         - {{ request.user.unit.first_name }}
                                         {{ request.user.unit.last_name }}
@@ -119,7 +120,7 @@
                                         سهم این واحد
                                     </span>
                                     <strong id="debtShare" class="text-warning">
-                                        ۰ ریال
+                                        {{ 0|local_digits }} ریال
                                     </strong>
                                 </div>
                             </div>
@@ -129,7 +130,7 @@
                                         پرداخت قبلی
                                     </span>
                                     <strong id="debtPaid" class="text-info">
-                                        ۰ ریال
+                                        {{ 0|local_digits }} ریال
                                     </strong>
                                 </div>
                             </div>
@@ -139,7 +140,7 @@
                                         مانده بدهی
                                     </span>
                                     <strong id="debtRemaining">
-                                        ۰ ریال
+                                        {{ 0|local_digits }} ریال
                                     </strong>
                                 </div>
                             </div>
@@ -505,13 +506,13 @@ document.addEventListener('DOMContentLoaded', function () {
             debtTitle.textContent = '-';
         }
         if (debtShare) {
-            debtShare.textContent = '۰ ریال';
+            debtShare.textContent = '{{ 0|local_digits }} ریال';
         }
         if (debtPaid) {
-            debtPaid.textContent = '۰ ریال';
+            debtPaid.textContent = '{{ 0|local_digits }} ریال';
         }
         if (debtRemaining) {
-            debtRemaining.textContent = '۰ ریال';
+            debtRemaining.textContent = '{{ 0|local_digits }} ریال';
         }
         // پاک کردن فیلدهای مخفی
         if (debtIdHidden) {

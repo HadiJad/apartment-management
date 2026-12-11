@@ -26,13 +26,13 @@
             <div class="col-md-3">
                 <div class="card p-3 border-0 shadow-lg" style="background-color: #1e1e1e; border-radius: 16px;">
                     <p class="text-muted mb-1 small">{% translate "مجموع بدهی واحدها" %}</p>
-                    <h4 class="fw-bold text-danger">{% blocktrans with amount=total_debt|intcomma|local_digits %}{{ amount }} ریال{% endblocktrans %}</h4>
+                    <h4 class="fw-bold text-danger">{% blocktrans with amount=total_debt|local_intcomma %}{{ amount }} ریال{% endblocktrans %}</h4>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card p-3 border-0 shadow-lg" style="background-color: #1e1e1e; border-radius: 16px;">
                     <p class="text-muted mb-1 small">{% translate "موجودی صندوق" %}</p>
-                    <h4 class="fw-bold text-success">{% blocktrans with amount=total_balance|intcomma|local_digits %}{{ amount }} ریال{% endblocktrans %}</h4>
+                    <h4 class="fw-bold text-success">{% blocktrans with amount=total_balance|local_intcomma %}{{ amount }} ریال{% endblocktrans %}</h4>
                 </div>
             </div>
         </div>

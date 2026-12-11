@@ -90,18 +90,57 @@ def form_date(value):
     return f'{date_value.year:04d}-{date_value.month:02d}-{date_value.day:02d}'
 
 
+_DJANGO_TIME_TOKENS = {
+    'H': '%H',
+    'G': '%H',
+    'h': '%I',
+    'g': '%I',
+    'i': '%M',
+    's': '%S',
+    'A': '%p',
+    'a': '%p',
+}
+
+
+def _time_format(fmt):
+    """تبدیل قالب Django (H:i:s) به قالب strftime (%H:%M:%S)."""
+    if '%' in fmt:
+        return fmt
+    return ''.join(_DJANGO_TIME_TOKENS.get(char, char) for char in fmt)
+
+
 @register.filter
 def local_time(value, fmt='H:i'):
     """نمایش ساعت بر اساس زبان فعال."""
     if value is None or value == '':
         return ''
     try:
-        result = value.strftime(fmt)
+        result = value.strftime(_time_format(fmt))
     except (AttributeError, ValueError):
         result = str(value)
     if is_persian():
         return _to_persian_digits(result)
     return to_latin_digits(result)
+
+
+@register.filter
+def local_intcomma(value):
+    """
+    نمایش عدد با جداکننده هزارگان و ارقام زبان فعال.
+
+    فارسی: ۳۷٬۴۶۳٬۹۸۰
+    انگلیسی: 37,463,980
+    """
+    if value is None or value == '':
+        return value
+    try:
+        number = int(round(float(value)))
+        grouped = f'{number:,}'
+    except (TypeError, ValueError, OverflowError):
+        return value
+    if is_persian():
+        return _to_persian_digits(grouped).replace(',', '٬')
+    return grouped
 
 
 @register.filter

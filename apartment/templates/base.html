@@ -1,5 +1,6 @@
 {% load static %}
 {% load i18n %}
+{% load jalali_tags %}
 <!DOCTYPE html>
 <html lang="{{ current_language|default:'fa' }}"
       dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
@@ -151,7 +152,7 @@
         <div class="d-none d-md-flex align-items-center gap-3 bg-dark bg-opacity-50 px-3 py-1 rounded-pill small border border-secondary border-opacity-25">
             <span id="live-date" class="text-light"><i class="fas fa-calendar-alt text-success me-1"></i> {% translate "در حال بارگذاری تاریخ..." %}</span>
             <span class="text-secondary">|</span>
-            <span id="live-clock" class="fw-bold text-success live-clock{% if current_language == 'fa' %} live-clock-fa{% endif %}"><i class="fas fa-clock text-success me-1"></i> ۰۰:۰۰:۰۰</span>
+            <span id="live-clock" class="fw-bold text-success live-clock{% if current_language == 'fa' %} live-clock-fa{% endif %}"><i class="fas fa-clock text-success me-1"></i> {{ "00:00:00"|local_digits }}</span>
         </div>
         {% if user.is_authenticated %}
         <div class="header-actions">

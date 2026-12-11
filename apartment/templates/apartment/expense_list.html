@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% load humanize %}
 {% load i18n %}
 {% load jalali_tags %}
@@ -18,7 +19,7 @@
 
     <div class="card shadow-lg" style="background-color: #1e1e1e; border: 1px solid #333; border-radius: 20px; overflow: hidden;">
         <div class="table-responsive">
-            <table class="table table-dark table-hover mb-0" style="--bs-table-bg: transparent;">
+            <table class="table table-dark table-hover mb-0 expense-table filterable-table" style="--bs-table-bg: transparent;">
                 <thead>
                     <tr class="text-muted small" style="border-bottom: 2px solid #333;">
                         <th class="py-3 px-4">{% translate "عنوان هزینه" %}</th>
@@ -27,19 +28,75 @@
                         <th class="py-3">{% translate "روش تقسیم" %}</th>
                         <th class="py-3">{% translate "فاکتور/فیش" %}</th>
                         <th class="py-3">{% translate "تاریخ ثبت" %}</th>
+                        <th class="py-3">{% translate "ساعت ثبت" %}</th>
                         <th class="py-3 text-center">{% translate "عملیات" %}</th>
+                    </tr>
+                    <tr class="table-filter-row expense-filter-row">
+                        <th class="px-4">
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="title" data-match="text"
+                                   placeholder="{% translate 'فیلتر عنوان' %}" autocomplete="off">
+                        </th>
+                        <th>
+                            <select class="form-select form-select-sm table-filter-control" data-filter="type" data-match="select">
+                                <option value="">{% translate "همه" %}</option>
+                                {% for key, label in expense_types %}
+                                    <option value="{{ key }}">{% translate label %}</option>
+                                {% endfor %}
+                            </select>
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="amount" data-match="digits"
+                                   inputmode="numeric" placeholder="{% translate 'مبلغ' %}" autocomplete="off">
+                        </th>
+                        <th>
+                            <select class="form-select form-select-sm table-filter-control" data-filter="split" data-match="select">
+                                <option value="">{% translate "همه" %}</option>
+                                {% for key, label in split_methods %}
+                                    <option value="{{ key }}">{% translate label %}</option>
+                                {% endfor %}
+                            </select>
+                        </th>
+                        <th>
+                            <select class="form-select form-select-sm table-filter-control" data-filter="attachment" data-match="select">
+                                <option value="">{% translate "همه" %}</option>
+                                <option value="yes">{% translate "دارد" %}</option>
+                                <option value="no">{% translate "ندارد" %}</option>
+                            </select>
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="date" data-match="date"
+                                   data-date-input placeholder="{% translate 'تاریخ' %}" readonly autocomplete="off">
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control js-persian-time" data-filter="time" data-match="time"
+                                   data-time-input placeholder="{% translate 'ساعت' %}" readonly autocomplete="off">
+                        </th>
+                        <th class="text-center">
+                            <button type="button" class="btn-filter-clear table-filter-clear"
+                                    title="{% translate 'پاک کردن فیلترها' %}" aria-label="{% translate 'پاک کردن فیلترها' %}">
+                                <i class="fas fa-filter-circle-xmark"></i>
+                            </button>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for expense in expenses %}
-                    <tr style="border-bottom: 1px solid #2a2a2a; vertical-align: middle;">
+                    <tr class="expense-data-row" data-filter-row style="border-bottom: 1px solid #2a2a2a; vertical-align: middle;"
+                        data-filter-title="{% translate expense.title %}"
+                        data-filter-type="{{ expense.expense_type }}"
+                        data-filter-amount="{{ expense.amount }}"
+                        data-filter-split="{{ expense.split_method }}"
+                        data-filter-attachment="{% if expense.attachment %}yes{% else %}no{% endif %}"
+                        data-filter-date="{% local_date expense.date %}"
+                        data-filter-date-iso="{{ expense.date|date:'Y-m-d' }}"
+                        data-filter-time="{{ expense.time|local_time:'H:i:s' }}">
                         <td class="py-3 px-4 fw-bold">{% translate expense.title %}</td>
                         <td>
                             <span class="badge bg-info text-dark fw-bold" style="font-size: 0.8rem;">
                                 {% translate expense.get_expense_type_display %}
                             </span>
                         </td>
-                        <td class="text-success fw-bold">{{ expense.amount|intcomma|local_digits }}</td>
+                        <td class="text-success fw-bold">{{ expense.amount|local_intcomma }}</td>
 
                         <td class="small">
                             {% if expense.split_method == 'direct' %}
@@ -67,22 +124,19 @@
                             {% endif %}
                         </td>
 
-                        <td class="text-center">
-                            <div class="d-flex flex-column align-items-center justify-content-center" style="min-width: 100px;">
-                                <div class="d-flex align-items-center mb-1">
-                                    <span class="fw-bold text-white" style="font-family: 'Tahoma', sans-serif; letter-spacing: 1px;">
-                                        {% local_date expense.date %}
-                                    </span>
-                                    <i class="far fa-calendar-alt ms-2 text-muted" style="font-size: 0.8rem;"></i>
-                                </div>
+                        <td class="text-center text-nowrap">
+                            <span class="fw-bold text-white" style="font-family: 'Tahoma', sans-serif; letter-spacing: 1px;">
+                                {% local_date expense.date %}
+                            </span>
+                        </td>
 
-                                <div class="d-flex align-items-center bg-dark px-2 py-1 rounded-pill" style="border: 1px solid #333;">
-                                    <small class="text-info" style="font-family: 'monospace'; font-size: 0.85rem;">
-                                        {{ expense.time|local_time:"H:i:s"|default:"--:--" }}
-                                    </small>
-                                    <i class="far fa-clock ms-2 text-info" style="font-size: 0.75rem;"></i>
-                                </div>
-                            </div>
+                        <td class="text-center text-nowrap">
+                            <span class="d-inline-flex align-items-center bg-dark px-2 py-1 rounded-pill" style="border: 1px solid #333;">
+                                <small class="text-info" style="font-family: 'monospace'; font-size: 0.85rem;">
+                                    {{ expense.time|local_time:"H:i:s"|default:"--:--:--" }}
+                                </small>
+                                <i class="far fa-clock ms-2 text-info" style="font-size: 0.75rem;"></i>
+                            </span>
                         </td>
 
                         <td class="text-center">
@@ -105,12 +159,18 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
+                        <td colspan="8" class="text-center py-5 text-muted">
                             <i class="fas fa-info-circle mb-2 d-block" style="font-size: 2rem;"></i>
                             {% translate "هیچ هزینه‌ای تاکنون ثبت نشده است." %}
                         </td>
                     </tr>
                     {% endfor %}
+                    <tr id="expenseFilterEmpty" style="display: none;">
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="fas fa-filter-circle-xmark mb-2 d-block" style="font-size: 1.6rem;"></i>
+                            {% translate "هیچ هزینه‌ای با فیلترهای انتخاب‌شده پیدا نشد." %}
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -123,5 +183,36 @@
         color: #ffc107 !important;
         text-shadow: 0 0 5px rgba(255, 193, 7, 0.5);
     }
+
+    /* ردیف فیلتر سرستون‌ها (شبیه اکسل) */
+    .expense-filter-row th {
+        padding: 6px 5px;
+        background-color: rgba(255, 255, 255, 0.025);
+        border-bottom: 1px solid #333;
+    }
+    .expense-filter-row .form-control,
+    .expense-filter-row .form-select {
+        font-size: 0.72rem;
+        padding: 0.25rem 0.4rem;
+        background-color: #111;
+        border-color: #3a3a3a;
+        color: #ddd;
+    }
+    .expense-filter-row .form-control::placeholder { color: #666; }
+    .expense-filter-row .form-select option { background-color: #1e1e1e; }
 </style>
+
+<script src="{% static 'apartment/js/jquery.min.js' %}"></script>
+<script src="{% static 'apartment/js/persian-date.min.js' %}"></script>
+<script src="{% static 'apartment/js/persian-datepicker.min.js' %}"></script>
+<script src="{% static 'persian-timepicker/persian-timepicker.js' %}"></script>
+<script src="{% static 'apartment/js/table-filters.js' %}"></script>
+<script src="{% static 'apartment/js/filter-pickers.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof initTableFilters === 'function') {
+        initTableFilters({ table: '.expense-table', empty: '#expenseFilterEmpty' });
+    }
+});
+</script>
 {% endblock %}

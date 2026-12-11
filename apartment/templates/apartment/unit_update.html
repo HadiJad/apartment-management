@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load jalali_tags %}
 
-{% block title %}ویرایش واحد {{ unit.unit_number }}{% endblock %}
+{% block title %}ویرایش واحد {{ unit.unit_number|local_digits }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid" style="direction: rtl; background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
@@ -9,7 +10,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div class="text-white">
             <h2 class="fw-bold mb-1" style="font-size: 1.6rem;">ویرایش اطلاعات واحد</h2>
-            <p class="text-muted small">در حال ویرایش مشخصات واحد شماره {{ unit.unit_number }}</p>
+            <p class="text-muted small">در حال ویرایش مشخصات واحد شماره {{ unit.unit_number|local_digits }}</p>
         </div>
         <a href="{% url 'apartment:unit_list' %}" class="btn btn-outline-secondary" style="border-radius: 10px; font-size: 0.85rem; border-color: #444; color: #aaa;">
             <i class="fas fa-arrow-right ms-1"></i> بازگشت به لیست واحدها

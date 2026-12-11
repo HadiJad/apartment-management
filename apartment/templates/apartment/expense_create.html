@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load jalali_tags %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'persian-timepicker/persian-timepicker.css' %}">
 <!-- ===================================================== -->
@@ -217,7 +218,7 @@
                                         <tr>
                                             <td>
                                                 <strong>
-                                                    واحد {{ unit.unit_number }}
+                                                    واحد {{ unit.unit_number|local_digits }}
                                                 </strong>
                                             </td>
                                             <td>
@@ -346,7 +347,7 @@
                         >
                         <small class="text-muted mt-2 d-block"
                                style="font-size: 0.75rem;">
-                            فایل‌های تصویری (JPG, PNG) حداکثر ۲ مگابایت
+                            فایل‌های تصویری (JPG, PNG) حداکثر {{ 2|local_digits }} مگابایت
                         </small>
                     </div>
                 </div>

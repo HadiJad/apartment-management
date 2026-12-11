@@ -11,7 +11,7 @@
         <div>
             <h2 class="fw-bold text-white mb-0">{% translate "مدیریت تراکنش‌ها" %}</h2>
             <small class="text-muted">
-                {% blocktrans count counter=transactions.count %}{{ counter }} تراکنش ثبت شده{% plural %}{{ counter }} تراکنش ثبت شده{% endblocktrans %}
+                {% blocktrans with counter=transactions.count|local_digits %}{{ counter }} تراکنش ثبت شده{% endblocktrans %}
             </small>
         </div>
 
@@ -31,7 +31,7 @@
                 {% for unit in units %}
                     <option value="{{ unit.id }}"
                         {% if filters.unit == unit.id|stringformat:"s" %}selected{% endif %}>
-                        {% blocktrans with number=unit.unit_number %}واحد {{ number }}{% endblocktrans %}
+                        {% blocktrans with number=unit.unit_number|local_digits %}واحد {{ number }}{% endblocktrans %}
                     </option>
                 {% endfor %}
             </select>
@@ -93,7 +93,7 @@
 
     <div class="card shadow-lg" style="background-color: #1e1e1e; border: 1px solid #333; border-radius: 15px; overflow: hidden;">
         <div class="table-responsive">
-            <table class="table table-dark table-hover mb-0" style="text-align: center; vertical-align: middle; --bs-table-bg: transparent;">
+            <table class="table table-dark table-hover mb-0 filterable-table transaction-table" style="text-align: center; vertical-align: middle; --bs-table-bg: transparent;">
                 <thead>
                     <tr class="text-muted small" style="border-bottom: 2px solid #333; background-color: rgba(255,255,255, 0.02);">
                         <th class="py-3">{% translate "ردیف" %}</th>
@@ -106,18 +106,74 @@
                         <th class="py-3">{% translate "رسید" %}</th>
                         <th class="py-3">{% translate "عملیات" %}</th>
                     </tr>
+                    <tr class="table-filter-row">
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="no" data-match="digits"
+                                   inputmode="numeric" placeholder="{% translate 'ردیف' %}" autocomplete="off">
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="unit" data-match="digits"
+                                   inputmode="numeric" placeholder="{% translate 'واحد' %}" autocomplete="off">
+                        </th>
+                        <th>
+                            <select class="form-select form-select-sm table-filter-control" data-filter="type" data-match="select">
+                                <option value="">{% translate "همه" %}</option>
+                                {% for key, value in transaction_types %}
+                                    <option value="{{ key }}">{% translate value %}</option>
+                                {% endfor %}
+                            </select>
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="amount" data-match="digits"
+                                   inputmode="numeric" placeholder="{% translate 'مبلغ' %}" autocomplete="off">
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="tracking" data-match="text"
+                                   placeholder="{% translate 'شماره پیگیری' %}" autocomplete="off">
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="date" data-match="date"
+                                   data-date-input placeholder="{% translate 'تاریخ' %}" readonly autocomplete="off">
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control js-persian-time" data-filter="time" data-match="time"
+                                   data-time-input placeholder="{% translate 'ساعت' %}" readonly autocomplete="off">
+                        </th>
+                        <th>
+                            <select class="form-select form-select-sm table-filter-control" data-filter="receipt" data-match="select">
+                                <option value="">{% translate "همه" %}</option>
+                                <option value="yes">{% translate "دارد" %}</option>
+                                <option value="no">{% translate "ندارد" %}</option>
+                            </select>
+                        </th>
+                        <th class="text-center">
+                            <button type="button" class="btn-filter-clear table-filter-clear"
+                                    title="{% translate 'پاک کردن فیلترها' %}" aria-label="{% translate 'پاک کردن فیلترها' %}">
+                                <i class="fas fa-filter-circle-xmark"></i>
+                            </button>
+                        </th>
+                    </tr>
                 </thead>
                 <tbody>
                     {% for transaction in transactions %}
-                    <tr style="border-bottom: 1px solid #2a2a2a;">
+                    <tr data-filter-row style="border-bottom: 1px solid #2a2a2a;"
+                        data-filter-no="{{ forloop.counter }}"
+                        data-filter-unit="{{ transaction.unit.unit_number }}"
+                        data-filter-type="{{ transaction.transaction_type }}"
+                        data-filter-amount="{{ transaction.amount }}"
+                        data-filter-tracking="{{ transaction.tracking_code|default:'' }}"
+                        data-filter-date="{% local_date transaction.transaction_date %}"
+                        data-filter-date-iso="{{ transaction.transaction_date|date:'Y-m-d' }}"
+                        data-filter-time="{{ transaction.transaction_time|local_time:'H:i:s' }}"
+                        data-filter-receipt="{% if transaction.receipt_image %}yes{% else %}no{% endif %}">
                         <td>{{ forloop.counter|local_digits }}</td>
-                        <td class="fw-bold text-white">{% blocktrans with number=transaction.unit.unit_number %}واحد {{ number }}{% endblocktrans %}</td>
+                        <td class="fw-bold text-white">{% blocktrans with number=transaction.unit.unit_number|local_digits %}واحد {{ number }}{% endblocktrans %}</td>
                         <td>
                             <span class="badge bg-info-subtle text-info px-3 py-2">
                                 {% translate transaction.get_transaction_type_display %}
                             </span>
                         </td>
-                        <td class="text-success fw-bold" style="font-size: 1.05rem;">{{ transaction.amount|intcomma|local_digits }}</td>
+                        <td class="text-success fw-bold" style="font-size: 1.05rem;">{{ transaction.amount|local_intcomma }}</td>
                         <td class="text-info font-monospace small" style="direction: ltr;">{{ transaction.tracking_code|default:"-"|local_digits }}</td>
                         <td class="text-light">{% local_date transaction.transaction_date %}</td>
                         <td class="text-muted">{{ transaction.transaction_time|local_time:"H:i:s" }}</td>
@@ -189,6 +245,9 @@
 <script src="{% static 'apartment/js/jquery.min.js' %}"></script>
 <script src="{% static 'apartment/js/persian-date.min.js' %}"></script>
 <script src="{% static 'apartment/js/persian-datepicker.min.js' %}"></script>
+<script src="{% static 'persian-timepicker/persian-timepicker.js' %}"></script>
+<script src="{% static 'apartment/js/table-filters.js' %}"></script>
+<script src="{% static 'apartment/js/filter-pickers.js' %}"></script>
 
 <script>
 $(document).ready(function() {
@@ -230,5 +289,11 @@ function clearAllFilters() {
     form.querySelectorAll('select').forEach(select => { select.selectedIndex = 0; });
     window.location.href = "{% url 'apartment:transaction_list' %}";
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof initTableFilters === 'function') {
+        initTableFilters({ table: '.transaction-table' });
+    }
+});
 </script>
 {% endblock %}

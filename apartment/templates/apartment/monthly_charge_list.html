@@ -20,7 +20,7 @@
 <div class="card shadow-lg" style="background-color:#1e1e1e;border:1px solid #333;border-radius:20px;">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-dark table-hover align-middle mb-0" style="border-radius:20px;overflow:hidden;">
+            <table class="table table-dark table-hover align-middle mb-0 filterable-table monthly-charge-table" style="border-radius:20px;overflow:hidden;">
                 <thead>
                     <tr>
                         <th>{% translate "واحد" %}</th>
@@ -28,20 +28,67 @@
                         <th>{% translate "تاریخ شارژ" %}</th>
                         <th>{% translate "مبلغ (ریال)" %}</th>
                         <th>{% translate "پرداخت شده" %}</th>
-                        <th>{% translate "مانده" %}</th>
+                        <th>{% translate "پرداخت نشده (ریال)" %}</th>
                         <th>{% translate "وضعیت" %}</th>
                         <th>{% translate "عملیات" %}</th>
+                    </tr>
+                    <tr class="table-filter-row">
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="unit" data-match="digits"
+                                   inputmode="numeric" placeholder="{% translate 'واحد' %}" autocomplete="off">
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="month" data-match="digits"
+                                   data-month-input placeholder="{% translate 'سال/ماه' %}" readonly autocomplete="off">
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="date" data-match="date"
+                                   data-date-input placeholder="{% translate 'تاریخ شارژ' %}" readonly autocomplete="off">
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="amount" data-match="digits"
+                                   inputmode="numeric" placeholder="{% translate 'مبلغ' %}" autocomplete="off">
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="paid" data-match="digits"
+                                   inputmode="numeric" placeholder="{% translate 'پرداخت شده' %}" autocomplete="off">
+                        </th>
+                        <th>
+                            <input type="text" class="form-control form-control-sm table-filter-control" data-filter="remaining" data-match="digits"
+                                   inputmode="numeric" placeholder="{% translate 'پرداخت نشده' %}" autocomplete="off">
+                        </th>
+                        <th>
+                            <select class="form-select form-select-sm table-filter-control" data-filter="status" data-match="select">
+                                <option value="">{% translate "همه" %}</option>
+                                <option value="paid">{% translate "تسویه شده" %}</option>
+                                <option value="unpaid">{% translate "پرداخت نشده" %}</option>
+                            </select>
+                        </th>
+                        <th class="text-center">
+                            <button type="button" class="btn-filter-clear table-filter-clear"
+                                    title="{% translate 'پاک کردن فیلترها' %}" aria-label="{% translate 'پاک کردن فیلترها' %}">
+                                <i class="fas fa-filter-circle-xmark"></i>
+                            </button>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for charge in charges %}
-                    <tr>
-                        <td><strong>{% blocktrans with number=charge.unit.unit_number %}واحد {{ number }}{% endblocktrans %}</strong></td>
+                    <tr data-filter-row
+                        data-filter-unit="{{ charge.unit.unit_number }}"
+                        data-filter-month="{{ charge.jalali_year|stringformat:'04d' }}/{{ charge.jalali_month|stringformat:'02d' }} {{ charge.charge_date|date:'Y-m' }}"
+                        data-filter-date="{% local_date charge.charge_date %}"
+                        data-filter-date-iso="{{ charge.charge_date|date:'Y-m-d' }}"
+                        data-filter-amount="{{ charge.amount }}"
+                        data-filter-paid="{{ charge.calculated_paid_amount }}"
+                        data-filter-remaining="{{ charge.remaining_debt }}"
+                        data-filter-status="{% if charge.is_paid %}paid{% else %}unpaid{% endif %}">
+                        <td><strong>{% blocktrans with number=charge.unit.unit_number|local_digits %}واحد {{ number }}{% endblocktrans %}</strong></td>
                         <td>{{ charge.jalali_year|local_digits }}/{{ charge.jalali_month|stringformat:"02d"|local_digits }}</td>
                         <td>{% local_date charge.charge_date %}</td>
-                        <td>{{ charge.amount|floatformat:"0"|local_digits }}</td>
-                        <td>{{ charge.calculated_paid_amount|floatformat:"0"|local_digits }}</td>
-                        <td>{{ charge.remaining_debt|floatformat:"0"|local_digits }}</td>
+                        <td>{{ charge.amount|local_intcomma }}</td>
+                        <td>{{ charge.calculated_paid_amount|local_intcomma }}</td>
+                        <td>{{ charge.remaining_debt|local_intcomma }}</td>
                         <td>
                             {% if charge.is_paid %}
                                 <span class="badge bg-success">{% translate "تسویه شده" %}</span>
@@ -66,4 +113,17 @@
         </div>
     </div>
 </div>
+
+<script src="{% static 'apartment/js/jquery.min.js' %}"></script>
+<script src="{% static 'apartment/js/persian-date.min.js' %}"></script>
+<script src="{% static 'apartment/js/persian-datepicker.min.js' %}"></script>
+<script src="{% static 'apartment/js/table-filters.js' %}"></script>
+<script src="{% static 'apartment/js/filter-pickers.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof initTableFilters === 'function') {
+        initTableFilters({ table: '.monthly-charge-table' });
+    }
+});
+</script>
 {% endblock %}

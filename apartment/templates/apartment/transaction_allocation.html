@@ -174,7 +174,7 @@
         <div class="card-body">
 
             <h5 class="mb-3">
-                ۱. انتخاب واحد
+                {{ 1|local_digits }}. انتخاب واحد
             </h5>
 
             <form
@@ -207,7 +207,7 @@
                                 {% endif %}
                             >
 
-                                واحد {{ unit.unit_number }}
+                                واحد {{ unit.unit_number|local_digits }}
 
                                 {% if unit.first_name or unit.last_name %}
 
@@ -259,7 +259,7 @@
 
         <strong>
 
-            واحد {{ selected_unit.unit_number }}
+            واحد {{ selected_unit.unit_number|local_digits }}
 
             {% if selected_unit.first_name or selected_unit.last_name %}
 

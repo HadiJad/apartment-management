@@ -84,9 +84,10 @@ def localized_date_string(value, fmt_fa='%Y/%m/%d', fmt_en='%Y-%m-%d'):
     language = (translation.get_language() or 'fa').lower()
     if language.startswith('fa'):
         try:
-            return jdatetime.date.fromgregorian(date=value).strftime(fmt_fa)
+            formatted = jdatetime.date.fromgregorian(date=value).strftime(fmt_fa)
         except (ValueError, TypeError):
             return ''
+        return formatted.translate(str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹'))
     try:
         return value.strftime(fmt_en)
     except (AttributeError, ValueError):
@@ -1624,8 +1625,12 @@ def transaction_card_numbers_api(request):
 
 @login_required(login_url='apartment:login')
 def expense_list(request):
-    expenses = BuildingExpense.objects.all().order_by('-date')
-    return render(request, 'apartment/expense_list.html', {'expenses': expenses})
+    expenses = BuildingExpense.objects.all().order_by('-date', '-id')
+    return render(request, 'apartment/expense_list.html', {
+        'expenses': expenses,
+        'expense_types': BuildingExpense.EXPENSE_TYPES,
+        'split_methods': BuildingExpense.SPLIT_METHODS,
+    })
 
 
 @login_required(login_url='apartment:login')

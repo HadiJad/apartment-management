@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load jalali_tags %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'persian-timepicker/persian-timepicker.css' %}">
@@ -8,7 +9,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div class="text-white">
             <h2 class="fw-bold mb-1" style="font-size: 1.6rem;">ویرایش تراکنش</h2>
-            <p class="text-muted small">در حال ویرایش تراکنش مربوط به واحد {{ transaction.unit.unit_number }}</p>
+            <p class="text-muted small">در حال ویرایش تراکنش مربوط به واحد {{ transaction.unit.unit_number|local_digits }}</p>
         </div>
         <a href="{% url 'apartment:transaction_list' %}" class="btn btn-outline-secondary" style="border-radius: 10px; font-size: 0.9rem;">
             <i class="fas fa-arrow-right ms-1"></i> بازگشت به لیست
@@ -26,7 +27,7 @@
                         <select id="unitSelect" name="unit" class="form-select custom-input" required >
                             {% for unit in units %}
                                 <option value="{{ unit.id }}" {% if unit.id == transaction.unit.id %}selected{% endif %}>
-                                    واحد {{ unit.unit_number }} - {{ unit.owner_name }}
+                                    واحد {{ unit.unit_number|local_digits }} - {{ unit.owner_name }}
                                 </option>
                             {% endfor %}
                         </select>

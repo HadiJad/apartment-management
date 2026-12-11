@@ -1070,3 +1070,56 @@ html[dir="ltr"] .allocation-page,
 html[dir="ltr"] .rtl-page {
     direction: ltr;
 }
+
+/* ============================================================
+   فیلتر سرستون‌های جدول (شبیه اکسل)
+   ============================================================ */
+html[data-theme] .table-filter-row th {
+    padding: 7px 5px !important;
+    background-color: var(--ap-table-head) !important;
+    border-bottom: 1px solid var(--ap-border) !important;
+    font-weight: 400;
+}
+
+html[data-theme] .table-filter-control {
+    width: 100%;
+    min-width: 64px;
+    font-size: 0.74rem;
+    padding: 0.28rem 0.45rem;
+    background-color: var(--ap-input-bg) !important;
+    border: 1px solid var(--ap-border-2) !important;
+    color: var(--ap-input-text) !important;
+    border-radius: 7px;
+}
+
+html[data-theme] .table-filter-control::placeholder {
+    color: var(--ap-placeholder);
+}
+
+html[data-theme] .table-filter-control:focus {
+    background-color: var(--ap-input-bg-focus) !important;
+    border-color: var(--ap-primary) !important;
+    box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.18);
+}
+
+html[data-theme] .btn-filter-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--ap-border-2);
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--ap-text-muted);
+    transition: all 0.2s ease;
+}
+
+html[data-theme] .btn-filter-clear:hover,
+html[data-theme] .btn-filter-clear:focus {
+    background-color: var(--ap-success-bg);
+    border-color: var(--ap-primary);
+    color: var(--ap-primary-hover);
+    box-shadow: 0 0 0 0.12rem rgba(25, 135, 84, 0.16);
+}

@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 {% load humanize %}
+{% load i18n %}
+{% load jalali_tags %}
 
 {% block content %}
 <div class="container-fluid" style="direction: rtl; background-color: #121212; min-height: 100vh; color: #e0e0e0; padding: 20px;">
@@ -7,7 +9,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fw-bold text-white mb-0">مدیریت واحدها</h2>
-            <small class="text-muted">{{ units.count }} واحد ثبت شده</small>
+            <small class="text-muted">{{ units.count|local_digits }} واحد ثبت شده</small>
         </div>
         <div>
             <a href="{% url 'apartment:unit_create' %}" class="btn d-inline-flex align-items-center" style="background-color: #198754; color: white; border-radius: 8px; padding: 10px 20px;">
@@ -26,7 +28,7 @@
                         <th class="py-3">نوع سکونت</th>
                         <th class="py-3">تعداد نفرات</th>
                         <th class="py-3">متراژ</th>
-                        <th class="py-3">بدهی فعلی</th>
+                        <th class="py-3">{% translate "بدهی فعلی (ریال)" %}</th>
                         <th class="py-3">وضعیت</th>
                         <th class="py-3">عملیات</th>
                     </tr>
@@ -34,7 +36,7 @@
                 <tbody>
                     {% for unit in units %}
                     <tr style="border-bottom: 1px solid #2a2a2a;">
-                        <td class="fw-bold text-white">{{ unit.unit_number }}</td>
+                        <td class="fw-bold text-white">{{ unit.unit_number|local_digits }}</td>
                         <td>
                             <div class="fw-bold text-white">{{ unit.first_name }} {{ unit.last_name }}</div>
                         </td>
@@ -49,10 +51,10 @@
                                 {% endif %}
                             </div>
                         </td>
-                        <td>{{ unit.family_members_count }}</td>
-                        <td>{{ unit.area }}</td>
+                        <td>{{ unit.family_members_count|local_digits }}</td>
+                        <td>{{ unit.area|local_digits }}</td>
                         <td class="fw-bold {% if unit.current_debt > 0 %}text-danger-custom{% else %}text-success-custom{% endif %}">
-                            {{ unit.current_debt|default:0|floatformat:0|intcomma }}
+                            {{ unit.current_debt|local_intcomma }}
                         </td>
                         <td>
                             {% if unit.current_debt > 0 %}

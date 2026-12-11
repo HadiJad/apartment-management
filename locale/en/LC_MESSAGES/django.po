@@ -3,12 +3,11 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 19:37+0330\n"
+"POT-Creation-Date: 2026-12-11 23:41+0330\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -54,89 +53,143 @@ msgstr "Month"
 
 #: apartment/templates/apartment/create_monthly_charges.html:32
 msgid "مبلغ شارژ (ریال) - اختیاری"
-msgstr "Charge amount (IRR) - optional"
+msgstr "Charge amount ($) - optional"
 
 #: apartment/templates/apartment/create_monthly_charges.html:33
 msgid "در صورت خالی بودن، مبلغ پیش‌فرض هر واحد استفاده می‌شود"
 msgstr "If empty, each unit’s default charge is used"
 
 #: apartment/templates/apartment/create_monthly_charges.html:34
-msgid ""
-"در صورتی که مبلغ را وارد نکنید، از مقدار شارژ ماهانه هر واحد استفاده می‌شود."
+msgid "در صورتی که مبلغ را وارد نکنید، از مقدار شارژ ماهانه هر واحد استفاده می‌شود."
 msgstr "If you do not enter an amount, each unit’s monthly charge value is used."
 
-#: apartment/templates/apartment/expense_list.html:11
+#: apartment/templates/apartment/expense_list.html:12
 msgid "لیست هزینه‌های عمومی"
 msgstr "General expenses list"
 
-#: apartment/templates/apartment/expense_list.html:12
+#: apartment/templates/apartment/expense_list.html:13
 msgid "مشاهده و مدیریت هزینه‌های ثبت شده ساختمان"
 msgstr "View and manage recorded building expenses"
 
-#: apartment/templates/apartment/expense_list.html:15
+#: apartment/templates/apartment/expense_list.html:16
 msgid "ثبت هزینه جدید"
 msgstr "Record new expense"
 
-#: apartment/templates/apartment/expense_list.html:24
+#: apartment/templates/apartment/expense_list.html:25
 msgid "عنوان هزینه"
 msgstr "Expense title"
 
-#: apartment/templates/apartment/expense_list.html:25
+#: apartment/templates/apartment/expense_list.html:26
 #: apartment/templates/apartment/transaction_list.html:41
 msgid "نوع"
 msgstr "Type"
 
-#: apartment/templates/apartment/expense_list.html:26
-msgid "مبلغ کل (ریال)"
-msgstr "Total amount (IRR)"
-
 #: apartment/templates/apartment/expense_list.html:27
+msgid "مبلغ کل (ریال)"
+msgstr "Total amount ($)"
+
+#: apartment/templates/apartment/expense_list.html:28
 msgid "روش تقسیم"
 msgstr "Split method"
 
-#: apartment/templates/apartment/expense_list.html:28
+#: apartment/templates/apartment/expense_list.html:29
 msgid "فاکتور/فیش"
 msgstr "Invoice/receipt"
 
-#: apartment/templates/apartment/expense_list.html:29
+#: apartment/templates/apartment/expense_list.html:30
 msgid "تاریخ ثبت"
 msgstr "Recorded date"
 
-#: apartment/templates/apartment/expense_list.html:30
+#: apartment/templates/apartment/expense_list.html:31
+msgid "ساعت ثبت"
+msgstr "Recorded time"
+
+#: apartment/templates/apartment/expense_list.html:32
 #: apartment/templates/apartment/monthly_charge_list.html:33
 #: apartment/templates/apartment/transaction_list.html:107
 msgid "عملیات"
 msgstr "Actions"
 
-#: apartment/templates/apartment/expense_list.html:63
-msgid "مشاهده تصویر"
-msgstr "View image"
+#: apartment/templates/apartment/expense_list.html:37
+msgid "فیلتر عنوان"
+msgstr "Filter title"
 
-#: apartment/templates/apartment/expense_list.html:66
+#: apartment/templates/apartment/expense_list.html:41
+#: apartment/templates/apartment/expense_list.html:53
+#: apartment/templates/apartment/expense_list.html:61
+#: apartment/templates/apartment/monthly_charge_list.html:62
+#: apartment/templates/apartment/transaction_list.html:30
+#: apartment/templates/apartment/transaction_list.html:43
+#: apartment/templates/apartment/transaction_list.html:120
+#: apartment/templates/apartment/transaction_list.html:144
+msgid "همه"
+msgstr "All"
+
+#: apartment/templates/apartment/expense_list.html:49
+#: apartment/templates/apartment/monthly_charge_list.html:50
+#: apartment/templates/apartment/transaction_list.html:128
+msgid "مبلغ"
+msgstr "Amount"
+
+#: apartment/templates/apartment/expense_list.html:62
+#: apartment/templates/apartment/transaction_list.html:145
+msgid "دارد"
+msgstr "Yes"
+
+#: apartment/templates/apartment/expense_list.html:63
+#: apartment/templates/apartment/expense_list.html:123
+#: apartment/templates/apartment/transaction_list.html:146
 msgid "ندارد"
 msgstr "None"
 
-#: apartment/templates/apartment/expense_list.html:91
+#: apartment/templates/apartment/expense_list.html:68
+#: apartment/templates/apartment/transaction_list.html:104
+#: apartment/templates/apartment/transaction_list.html:136
+#: apartment/templates/apartment/unpaid_report.html:117
+msgid "تاریخ"
+msgstr "Date"
+
+#: apartment/templates/apartment/expense_list.html:72
+#: apartment/templates/apartment/transaction_list.html:105
+#: apartment/templates/apartment/transaction_list.html:140
+msgid "ساعت"
+msgstr "Time"
+
+#: apartment/templates/apartment/expense_list.html:76
+#: apartment/templates/apartment/monthly_charge_list.html:69
+#: apartment/templates/apartment/transaction_list.html:151
+msgid "پاک کردن فیلترها"
+msgstr "Clear filters"
+
+#: apartment/templates/apartment/expense_list.html:120
+msgid "مشاهده تصویر"
+msgstr "View image"
+
+#: apartment/templates/apartment/expense_list.html:145
 msgid "ریز محاسبات تسهیم واحدها"
 msgstr "Unit distribution details"
 
-#: apartment/templates/apartment/expense_list.html:92
+#: apartment/templates/apartment/expense_list.html:146
 msgid "سهم واحدها"
 msgstr "Unit shares"
 
-#: apartment/templates/apartment/expense_list.html:96
-#: apartment/templates/apartment/transaction_list.html:136
+#: apartment/templates/apartment/expense_list.html:150
+#: apartment/templates/apartment/transaction_list.html:192
 msgid "ویرایش"
 msgstr "Edit"
 
-#: apartment/templates/apartment/expense_list.html:100
-#: apartment/templates/apartment/transaction_list.html:144
+#: apartment/templates/apartment/expense_list.html:154
+#: apartment/templates/apartment/transaction_list.html:200
 msgid "حذف"
 msgstr "Delete"
 
-#: apartment/templates/apartment/expense_list.html:110
+#: apartment/templates/apartment/expense_list.html:164
 msgid "هیچ هزینه‌ای تاکنون ثبت نشده است."
 msgstr "No expenses have been recorded yet."
+
+#: apartment/templates/apartment/expense_list.html:171
+msgid "هیچ هزینه‌ای با فیلترهای انتخاب‌شده پیدا نشد."
+msgstr "No expenses match the selected filters."
 
 #: apartment/templates/apartment/home.html:10
 msgid "داشبورد مدیریت"
@@ -168,7 +221,7 @@ msgstr "Total unit debt"
 #: apartment/templates/apartment/home.html:35
 #, python-format
 msgid "%(amount)s ریال"
-msgstr "%(amount)s IRR"
+msgstr "%(amount)s $"
 
 #: apartment/templates/apartment/home.html:34
 msgid "موجودی صندوق"
@@ -179,7 +232,7 @@ msgid "مدیریت ساختمان آرامش | ورود"
 msgstr "Aramesh Building | Sign in"
 
 #: apartment/templates/apartment/login.html:35
-#: apartment/templates/base.html:193
+#: apartment/templates/base.html:194
 msgid "فعال‌سازی حالت روشن"
 msgstr "Enable light mode"
 
@@ -236,64 +289,72 @@ msgid "بازگشت"
 msgstr "Back"
 
 #: apartment/templates/apartment/monthly_charge_list.html:26
+#: apartment/templates/apartment/monthly_charge_list.html:38
 #: apartment/templates/apartment/transaction_list.html:28
 #: apartment/templates/apartment/transaction_list.html:100
+#: apartment/templates/apartment/transaction_list.html:116
 msgid "واحد"
 msgstr "Unit"
 
 #: apartment/templates/apartment/monthly_charge_list.html:27
+#: apartment/templates/apartment/monthly_charge_list.html:42
 msgid "سال/ماه"
 msgstr "Year/Month"
 
 #: apartment/templates/apartment/monthly_charge_list.html:28
+#: apartment/templates/apartment/monthly_charge_list.html:46
 msgid "تاریخ شارژ"
 msgstr "Charge date"
 
 #: apartment/templates/apartment/monthly_charge_list.html:29
 #: apartment/templates/apartment/transaction_list.html:102
 msgid "مبلغ (ریال)"
-msgstr "Amount (IRR)"
+msgstr "Amount ($)"
 
 #: apartment/templates/apartment/monthly_charge_list.html:30
+#: apartment/templates/apartment/monthly_charge_list.html:54
 msgid "پرداخت شده"
 msgstr "Paid"
 
 #: apartment/templates/apartment/monthly_charge_list.html:31
-msgid "مانده"
-msgstr "Remaining"
+msgid "پرداخت نشده (ریال)"
+msgstr "Unpaid ($)"
 
 #: apartment/templates/apartment/monthly_charge_list.html:32
 msgid "وضعیت"
 msgstr "Status"
 
-#: apartment/templates/apartment/monthly_charge_list.html:39
+#: apartment/templates/apartment/monthly_charge_list.html:58
+#: apartment/templates/apartment/monthly_charge_list.html:64
+#: apartment/templates/apartment/monthly_charge_list.html:96
+#: apartment/templates/apartment/unpaid_report.html:89
+msgid "پرداخت نشده"
+msgstr "Unpaid"
+
+#: apartment/templates/apartment/monthly_charge_list.html:63
+#: apartment/templates/apartment/monthly_charge_list.html:94
+msgid "تسویه شده"
+msgstr "Settled"
+
+#: apartment/templates/apartment/monthly_charge_list.html:86
 #: apartment/templates/apartment/transaction_list.html:34
-#: apartment/templates/apartment/transaction_list.html:114
+#: apartment/templates/apartment/transaction_list.html:170
 #: apartment/templates/apartment/unpaid_report.html:83
 #, python-format
 msgid "واحد %(number)s"
 msgstr "Unit %(number)s"
 
-#: apartment/templates/apartment/monthly_charge_list.html:47
-msgid "تسویه شده"
-msgstr "Settled"
-
-#: apartment/templates/apartment/monthly_charge_list.html:49
-#: apartment/templates/apartment/unpaid_report.html:89
-msgid "پرداخت نشده"
-msgstr "Unpaid"
-
-#: apartment/templates/apartment/monthly_charge_list.html:55
+#: apartment/templates/apartment/monthly_charge_list.html:102
 msgid "آیا از حذف این شارژ اطمینان دارید؟"
 msgstr "Are you sure you want to delete this charge?"
 
-#: apartment/templates/apartment/monthly_charge_list.html:62
+#: apartment/templates/apartment/monthly_charge_list.html:109
 msgid "هیچ شارژی ثبت نشده است."
 msgstr "No charges have been recorded."
 
 #: apartment/templates/apartment/site_settings.html:4
 #: apartment/templates/apartment/site_settings.html:10
-#: apartment/templates/base.html:185 apartment/templates/base.html:259
+#: apartment/templates/base.html:186 apartment/templates/base.html:260
 msgid "تنظیمات سایت"
 msgstr "Site settings"
 
@@ -306,9 +367,7 @@ msgid "نمایش آیکن زبان"
 msgstr "Show language icon"
 
 #: apartment/templates/apartment/site_settings.html:27
-msgid ""
-"اگر فعال باشد، همه کاربران می‌توانند بین فارسی (تقویم جلالی) و انگلیسی (تقویم "
-"میلادی) جابه‌جا شوند."
+msgid "اگر فعال باشد، همه کاربران می‌توانند بین فارسی (تقویم جلالی) و انگلیسی (تقویم میلادی) جابه‌جا شوند."
 msgstr "When enabled, all users can switch between Persian (Jalali calendar) and English (Gregorian calendar)."
 
 #: apartment/templates/apartment/site_settings.html:30
@@ -328,7 +387,7 @@ msgid "انصراف"
 msgstr "Cancel"
 
 #: apartment/templates/apartment/transaction_list.html:12
-#: apartment/templates/base.html:241
+#: apartment/templates/base.html:242
 msgid "مدیریت تراکنش‌ها"
 msgstr "Transaction management"
 
@@ -342,11 +401,6 @@ msgstr[1] "%(counter)s transactions recorded"
 #: apartment/templates/apartment/transaction_list.html:20
 msgid "ثبت تراکنش جدید"
 msgstr "Record new transaction"
-
-#: apartment/templates/apartment/transaction_list.html:30
-#: apartment/templates/apartment/transaction_list.html:43
-msgid "همه"
-msgstr "All"
 
 #: apartment/templates/apartment/transaction_list.html:54
 msgid "حداقل مبلغ"
@@ -379,6 +433,7 @@ msgid "چاپ (PDF)"
 msgstr "Print (PDF)"
 
 #: apartment/templates/apartment/transaction_list.html:99
+#: apartment/templates/apartment/transaction_list.html:112
 msgid "ردیف"
 msgstr "No."
 
@@ -387,37 +442,33 @@ msgid "نوع تراکنش"
 msgstr "Transaction type"
 
 #: apartment/templates/apartment/transaction_list.html:103
+#: apartment/templates/apartment/transaction_list.html:132
 msgid "شماره پیگیری"
 msgstr "Tracking code"
-
-#: apartment/templates/apartment/transaction_list.html:104
-#: apartment/templates/apartment/unpaid_report.html:117
-msgid "تاریخ"
-msgstr "Date"
-
-#: apartment/templates/apartment/transaction_list.html:105
-msgid "ساعت"
-msgstr "Time"
 
 #: apartment/templates/apartment/transaction_list.html:106
 msgid "رسید"
 msgstr "Receipt"
 
-#: apartment/templates/apartment/transaction_list.html:127
+#: apartment/templates/apartment/transaction_list.html:183
 msgid "مشاهده"
 msgstr "View"
 
-#: apartment/templates/apartment/transaction_list.html:130
+#: apartment/templates/apartment/transaction_list.html:186
 msgid "بدون تصویر"
 msgstr "No image"
 
-#: apartment/templates/apartment/transaction_list.html:141
+#: apartment/templates/apartment/transaction_list.html:197
 msgid "آیا از حذف این تراکنش اطمینان دارید؟"
 msgstr "Are you sure you want to delete this transaction?"
 
-#: apartment/templates/apartment/transaction_list.html:153
+#: apartment/templates/apartment/transaction_list.html:209
 msgid "هیچ تراکنشی یافت نشد."
 msgstr "No transactions found."
+
+#: apartment/templates/apartment/unit_list.html:31
+msgid "بدهی فعلی (ریال)"
+msgstr "Current debt ($)"
 
 #: apartment/templates/apartment/unpaid_report.html:7
 msgid "مدیریت ساختمان | گزارش پرداخت نشده‌ها"
@@ -499,66 +550,66 @@ msgstr "Unit share"
 msgid "مانده بدهی"
 msgstr "Remaining debt"
 
-#: apartment/templates/base.html:11
+#: apartment/templates/base.html:12
 msgid "مدیریت ساختمان | داشبورد"
 msgstr "Building Management | Dashboard"
 
-#: apartment/templates/base.html:148
+#: apartment/templates/base.html:149
 msgid "منو"
 msgstr "Menu"
 
-#: apartment/templates/base.html:152
+#: apartment/templates/base.html:153
 msgid "در حال بارگذاری تاریخ..."
 msgstr "Loading date..."
 
-#: apartment/templates/base.html:161
+#: apartment/templates/base.html:162
 msgid "پروفایل کاربری"
 msgstr "User profile"
 
-#: apartment/templates/base.html:178
+#: apartment/templates/base.html:179
 msgid "تغییر رمز عبور"
 msgstr "Change password"
 
-#: apartment/templates/base.html:199 apartment/templates/base.html:290
+#: apartment/templates/base.html:200 apartment/templates/base.html:291
 msgid "خروج از حساب"
 msgstr "Sign out"
 
-#: apartment/templates/base.html:225
+#: apartment/templates/base.html:226
 msgid "ساختمان آرامش"
 msgstr "Aramesh Building"
 
-#: apartment/templates/base.html:226
+#: apartment/templates/base.html:227
 msgid "سیستم مدیریت ساختمان"
 msgstr "Building Management System"
 
-#: apartment/templates/base.html:231
+#: apartment/templates/base.html:232
 msgid "داشبورد"
 msgstr "Dashboard"
 
-#: apartment/templates/base.html:236
+#: apartment/templates/base.html:237
 msgid "مدیریت واحدها"
 msgstr "Unit management"
 
-#: apartment/templates/base.html:246
+#: apartment/templates/base.html:247
 msgid "لیست هزینه‌ها"
 msgstr "Expenses list"
 
-#: apartment/templates/base.html:251
+#: apartment/templates/base.html:252
 msgid "ثبت هزینه‌های ساختمان"
 msgstr "Record building expenses"
 
-#: apartment/templates/base.html:255
+#: apartment/templates/base.html:256
 msgid "مدیریت شارژ ماهانه"
 msgstr "Monthly charge management"
 
-#: apartment/templates/base.html:266
+#: apartment/templates/base.html:267
 msgid "گزارش‌ها"
 msgstr "Reports"
 
-#: apartment/templates/base.html:273
+#: apartment/templates/base.html:274
 msgid "پرداخت نشده‌ها"
 msgstr "Unpaid items"
 
-#: apartment/templates/base.html:312
+#: apartment/templates/base.html:313
 msgid "بستن"
 msgstr "Close"

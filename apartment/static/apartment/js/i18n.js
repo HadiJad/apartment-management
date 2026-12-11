@@ -168,6 +168,24 @@
         }
     }
 
+    function prepareMonthInputs() {
+        if (isFa) return;
+        var inputs = document.querySelectorAll('input[type="text"][data-month-input]');
+        for (var i = 0; i < inputs.length; i += 1) {
+            var input = inputs[i];
+            if (input.dataset.i18nMonthReady === '1') continue;
+            input.dataset.i18nMonthReady = '1';
+            var value = toEnDigits(input.value).trim();
+            var match = value.match(/^(\d{4})[\/\-.](\d{1,2})/);
+            input.setAttribute('type', 'month');
+            input.removeAttribute('readonly');
+            input.setAttribute('dir', 'ltr');
+            if (match) {
+                input.value = match[1] + '-' + pad2(parseInt(match[2], 10));
+            }
+        }
+    }
+
     window.AP_I18N = {
         lang: lang,
         isFa: isFa,
@@ -182,6 +200,7 @@
 
     function init() {
         prepareDateInputs();
+        prepareMonthInputs();
         prepareTimeInputs();
     }
 

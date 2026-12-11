@@ -52,9 +52,9 @@
             </div>
 
             <div class="date-range-actions">
-                <button type="button" id="clearFilterBtn" class="btn btn-outline-warning btn-date-action"
+                <button type="button" id="clearFilterBtn" class="btn btn-filter-clear btn-date-action"
                         title="{% translate 'پاک کردن فیلتر' %}" aria-label="{% translate 'پاک کردن فیلتر' %}">
-                    <i class="fas fa-undo"></i>
+                    <i class="fas fa-filter-circle-xmark"></i>
                 </button>
                 <button type="submit" class="btn btn-success btn-date-action btn-date-apply">
                     <i class="fas fa-filter ms-1"></i> {% translate "اعمال" %}
@@ -80,7 +80,7 @@
                 <tbody>
                     {% for item in report_data %}
                     <tr data-unit-id="{{ item.unit.id }}">
-                        <td class="fw-bold text-white">{% blocktrans with number=item.unit.unit_number %}واحد {{ number }}{% endblocktrans %}</td>
+                        <td class="fw-bold text-white">{% blocktrans with number=item.unit.unit_number|local_digits %}واحد {{ number }}{% endblocktrans %}</td>
                         <td class="text-light">{{ item.unit.first_name }} {{ item.unit.last_name }}</td>
                         {% for col_name, is_unpaid in item.zipped_debts %}
                             <td>
@@ -353,7 +353,7 @@
                         rows += `<tr><td>${item.title}</td><td>${item.date}</td><td>${item.total_amount}</td><td>${item.share_amount}</td><td class="text-danger">${item.remaining_debt}</td></tr>`;
                     });
                     var totalLabel = isFa ? 'جمع کل بدهی:' : 'Total debt:';
-                    var currency = isFa ? 'ریال' : 'IRR';
+                    var currency = isFa ? 'ریال' : '$';
                     rows += `<tr style="background:rgba(255,255,255,0.1); font-weight:bold;"><td colspan="4" class="text-end">${totalLabel}</td><td class="text-danger">${response.grand_total_debt} ${currency}</td></tr>`;
                 }
                 $('#modalTableBody').html(rows);
