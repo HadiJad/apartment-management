@@ -26,6 +26,8 @@
     var DICT = {
         /* ---------- عمومی ---------- */
         'مدیریت ساختمان | داشبورد': 'Building Management | Dashboard',
+        'ثبت واحد جدید': 'Register new unit',
+        'مدیریت ساختمان | گزارش پرداخت نشده‌ها': 'Building Management | Unpaid Report',
         'مدیریت ساختمان آرامش | ورود': 'Aramesh Building | Sign in',
         'مدیریت ساختمان': 'Building Management',
         'سیستم مدیریت ساختمان': 'Building Management System',
@@ -264,10 +266,11 @@
 
     /* الگوهای پویا (regex) */
     var PATTERNS = [
+        { re: /^ویرایش واحد\s+(.+)$/, to: function (m) { return 'Edit unit ' + toLatinDigits(m[1]); } },
         { re: /^واحد\s+(.+)$/, to: function (m) { return 'Unit ' + toLatinDigits(m[1]); } },
-        { re: /^(\d+)\s*واحد$/, to: function (m) { return toLatinDigits(m[1]) + ' units'; } },
-        { re: /^(\d+)\s*نفر$/, to: function (m) { return toLatinDigits(m[1]) + ' people'; } },
-        { re: /^(\d+)\s*تراکنش ثبت شده$/, to: function (m) { return toLatinDigits(m[1]) + ' transactions recorded'; } },
+        { re: /^([\d۰-۹]+)\s*واحد$/, to: function (m) { return toLatinDigits(m[1]) + ' units'; } },
+        { re: /^([\d۰-۹]+)\s*نفر$/, to: function (m) { return toLatinDigits(m[1]) + ' people'; } },
+        { re: /^([\d۰-۹]+)\s*تراکنش ثبت شده$/, to: function (m) { return toLatinDigits(m[1]) + ' transactions recorded'; } },
         { re: /^(.+)\s*ریال$/, to: function (m) { return toLatinDigits(m[1]) + ' IRR'; } },
         { re: /^شارژ ماه\s+(.+)\s+سال\s+(.+)\s+برای\s+(.+)\s+واحد ایجاد شد\.?$/, to: function (m) {
             return 'Charge for month ' + toLatinDigits(m[1]) + ', year ' + toLatinDigits(m[2]) + ' created for ' + toLatinDigits(m[3]) + ' units.';
@@ -368,6 +371,9 @@
     }
 
     function init() {
+        if (document.title) {
+            document.title = translateString(document.title);
+        }
         walk(document.body);
 
         var observer = new MutationObserver(function (mutations) {
