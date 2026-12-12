@@ -127,6 +127,21 @@
         return String(j[0]) + '/' + pad2(j[1]) + '/' + pad2(j[2]);
     }
 
+    /* در مرورگرهایی که پیکر بومی را با کلیک باز نمی‌کنند،
+       showPicker را روی کلیک/فوکوس فراخوانی می‌کنیم. */
+    function enableNativePicker(input) {
+        if (input.dataset.nativePickerReady === '1') return;
+        input.dataset.nativePickerReady = '1';
+        function openPicker() {
+            if (typeof input.showPicker !== 'function') return;
+            try {
+                input.showPicker();
+            } catch (error) { /* نیاز به تعامل کاربر یا عدم پشتیبانی */ }
+        }
+        input.addEventListener('click', openPicker);
+        input.addEventListener('focus', openPicker);
+    }
+
     function prepareDateInputs() {
         if (isFa) return;
         var selector = 'input[type="text"][data-date-input], #jalaliDate, #startDate, #endDate';
@@ -141,6 +156,7 @@
             input.removeAttribute('readonly');
             input.removeAttribute('placeholder');
             input.setAttribute('dir', 'ltr');
+            enableNativePicker(input);
             if (iso) {
                 input.value = iso;
             }
@@ -162,29 +178,17 @@
             input.removeAttribute('readonly');
             input.classList.remove('js-persian-time');
             input.setAttribute('dir', 'ltr');
+            enableNativePicker(input);
             if (match) {
                 input.value = pad2(parseInt(match[1], 10)) + ':' + pad2(parseInt(match[2], 10));
             }
         }
     }
 
-    function prepareMonthInputs() {
-        if (isFa) return;
-        var inputs = document.querySelectorAll('input[type="text"][data-month-input]');
-        for (var i = 0; i < inputs.length; i += 1) {
-            var input = inputs[i];
-            if (input.dataset.i18nMonthReady === '1') continue;
-            input.dataset.i18nMonthReady = '1';
-            var value = toEnDigits(input.value).trim();
-            var match = value.match(/^(\d{4})[\/\-.](\d{1,2})/);
-            input.setAttribute('type', 'month');
-            input.removeAttribute('readonly');
-            input.setAttribute('dir', 'ltr');
-            if (match) {
-                input.value = match[1] + '-' + pad2(parseInt(match[2], 10));
-            }
-        }
-    }
+    /* انتخاب سال/ماه در حالت انگلیسی توسط filter-pickers.js با
+       persianDatepicker در تقویم میلادی انجام می‌شود؛ بنابراین اینجا
+       ورودی را به input type=month بومی تبدیل نمی‌کنیم تا در همه
+       مرورگرها پیکر سال/ماه نمایش داده شود. */
 
     /* ------------------------------------------------------------
        یکدست‌سازی ارقام و واحد پول در کل صفحه
@@ -298,7 +302,6 @@
 
     function init() {
         prepareDateInputs();
-        prepareMonthInputs();
         prepareTimeInputs();
         // بعد از آماده‌سازی اینپوت‌ها، متن‌های صفحه یکدست می‌شوند.
         localizeDom(document.body);

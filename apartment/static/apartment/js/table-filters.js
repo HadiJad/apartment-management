@@ -89,10 +89,15 @@
         }
 
         controls.forEach(function (control) {
+            // date / time / month pickerهای فارسی معمولاً فقط رویداد jQuery
+            // «change» را منتشر می‌کنند، بنابراین علاوه بر رویدادهای بومی
+            // از jQuery هم استفاده می‌کنیم تا فیلتر بلافاصله اعمال شود.
+            if (window.jQuery) {
+                window.jQuery(control).on('change input', apply);
+            }
             if (control.tagName === 'SELECT') {
                 control.addEventListener('change', apply);
             } else {
-                // date / time / month pickerها معمولاً فقط change را منتشر می‌کنند
                 control.addEventListener('input', apply);
                 control.addEventListener('change', apply);
             }
