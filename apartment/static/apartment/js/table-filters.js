@@ -89,14 +89,28 @@
         }
 
         controls.forEach(function (control) {
-            var eventName = control.tagName === 'SELECT' ? 'change' : 'input';
-            control.addEventListener(eventName, apply);
+            if (control.tagName === 'SELECT') {
+                control.addEventListener('change', apply);
+            } else {
+                // date / time / month pickerها معمولاً فقط change را منتشر می‌کنند
+                control.addEventListener('input', apply);
+                control.addEventListener('change', apply);
+            }
         });
 
         var clearButton = table.querySelector('.table-filter-clear');
         if (clearButton) {
             clearButton.addEventListener('click', function () {
                 controls.forEach(function (control) {
+                    // پاک کردن مقدار داخلی date/month picker در صورت وجود
+                    if (window.jQuery) {
+                        try {
+                            var picker = window.jQuery(control).data('datepicker');
+                            if (picker && typeof picker.setValue === 'function') {
+                                picker.setValue('');
+                            }
+                        } catch (error) { /* نادیده گرفتن */ }
+                    }
                     control.value = '';
                 });
                 apply();
@@ -104,7 +118,17 @@
         }
 
         return { apply: apply, clear: function () {
-            controls.forEach(function (control) { control.value = ''; });
+            controls.forEach(function (control) {
+                if (window.jQuery) {
+                    try {
+                        var picker = window.jQuery(control).data('datepicker');
+                        if (picker && typeof picker.setValue === 'function') {
+                            picker.setValue('');
+                        }
+                    } catch (error) { /* نادیده گرفتن */ }
+                }
+                control.value = '';
+            });
             apply();
         } };
     };

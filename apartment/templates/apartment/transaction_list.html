@@ -176,7 +176,7 @@
                         <td class="text-success fw-bold" style="font-size: 1.05rem;">{{ transaction.amount|local_intcomma }}</td>
                         <td class="text-info font-monospace small" style="direction: ltr;">{{ transaction.tracking_code|default:"-"|local_digits }}</td>
                         <td class="text-light">{% local_date transaction.transaction_date %}</td>
-                        <td class="text-muted">{{ transaction.transaction_time|local_time:"H:i:s" }}</td>
+                        <td class="text-muted">{{ transaction.transaction_time|local_time:"H:i:s"|default:"--:--:--" }}</td>
                         <td>
                             {% if transaction.receipt_image %}
                                 <a href="{{ transaction.receipt_image.url }}" target="_blank" class="btn btn-sm btn-outline-light" style="border-color: #444;">

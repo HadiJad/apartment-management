@@ -268,7 +268,28 @@
         'رمز عبور فعلی': 'Current password',
         'رمز عبور جدید': 'New password',
         'تکرار رمز عبور جدید': 'Repeat new password',
-        'تغییر رمز عبور': 'Change password'
+        'تغییر رمز عبور': 'Change password',
+
+        /* ---------- مبالغ و سهم‌ها ---------- */
+        'مبلغ پرداختی (ریال)': 'Paid amount ($)',
+        'مبلغ پرداختی': 'Paid amount',
+        'سهم تخصیص یافته (ریال)': 'Allocated share ($)',
+        'سهم تخصیص یافته': 'Allocated share',
+        'مبلغ شارژ (ریال)': 'Charge amount ($)',
+        'مبلغ کل:': 'Total amount:',
+        'مبلغ:': 'Amount:',
+        'مانده:': 'Remaining:',
+        'پرداخت انتخاب شده:': 'Selected payment:',
+        'تاریخ فاکتور:': 'Invoice date:',
+        'روش محاسبه سیستم:': 'System calculation method:',
+        'مبنای محاسبه هنگام ثبت': 'Calculation basis at recording',
+        'تقسیم مساوی بین واحدها': 'Equal split between units',
+        'پرداخت از صندوق ساختمان': 'Paid from the building fund',
+        'چاپ صورت‌حساب': 'Print statement',
+        'بازگشت به لیست': 'Back to list',
+        'جزئیات تسهیم هزینه': 'Expense distribution details',
+        'ریز محاسبات سهم واحدها': 'Unit share calculation details',
+        'مشاهده جزئیات تقسیم هزینه برای:': 'View distribution details for:'
     };
 
     /* الگوهای پویا (regex) */
@@ -301,6 +322,12 @@
             if (match) {
                 return raw.replace(text, PATTERNS[i].to(match));
             }
+        }
+        // واحد پول: در حالت انگلیسی هر «ریال» به «$» تبدیل می‌شود.
+        if (/ریال|ريال|دلار/.test(raw)) {
+            return toLatinDigits(
+                raw.replace(/ریال|ريال|دلار/g, '$')
+            );
         }
         // اگر هیچ ترجمه‌ای پیدا نشد، حداقل ارقام فارسی را لاتین کن
         if (/[۰-۹٠-٩]/.test(raw)) {

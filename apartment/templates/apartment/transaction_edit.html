@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% load static %}
 {% load jalali_tags %}
 
@@ -44,7 +45,7 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label text-muted small mb-2">مبلغ (ریال)</label>
+                        <label class="form-label text-muted small mb-2">{% translate "مبلغ (ریال)" %}</label>
                         <input type="text" id="amountInput" name="amount" value="{{ transaction.amount }}" class="form-control custom-input fw-bold" style="color: var(--ap-success) !important;" required >
                         <div id="tomanOutput" class="small mt-1 text-info"></div>
                     </div>

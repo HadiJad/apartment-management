@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% block content %}
 <div class="container mt-5 text-center" style="direction: rtl;">
     <div class="card bg-dark border-danger p-5" style="border-radius: 20px;">
         <h3 class="text-danger mb-4">آیا از حذف این هزینه اطمینان دارید؟</h3>
-        <p>هزینه: <strong>{{ expense.title }}</strong> به مبلغ <strong>{{ expense.amount }}</strong> ریال</p>
+        <p>هزینه: <strong>{{ expense.title }}</strong> به مبلغ <strong>{{ expense.amount }}</strong> {% translate "ریال" %}</p>
         <form method="post">
             {% csrf_token %}
             <button type="submit" class="btn btn-danger btn-lg px-5 ms-3">بله، حذف شود</button>

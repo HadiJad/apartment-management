@@ -186,12 +186,110 @@
         }
     }
 
+    /* ------------------------------------------------------------
+       یکدست‌سازی ارقام و واحد پول در کل صفحه
+       ------------------------------------------------------------
+       فارسی: همه ارقام لاتین به فارسی و دلار/$ به ریال تبدیل می‌شود.
+       انگلیسی: ارقام فارسی به لاتین تبدیل می‌شود (تبدیل ریال به $
+       در en-translator.js انجام می‌شود).
+       ------------------------------------------------------------ */
+    var SKIP_TAGS = {
+        SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, CODE: 1, PRE: 1, TEXTAREA: 1
+    };
+
+    function localizePlainText(value) {
+        if (!value) return value;
+        var updated = value;
+        if (isFa) {
+            updated = toFaDigits(updated)
+                .replace(/دلار/g, 'ریال')
+                .replace(/\$/g, 'ریال');
+        } else {
+            updated = toEnDigits(updated);
+        }
+        return updated;
+    }
+
+    function localizeTextNode(node) {
+        var parent = node.parentNode;
+        if (!parent || SKIP_TAGS[parent.nodeName]) return;
+        if (parent.closest && parent.closest('[data-no-localize]')) return;
+        var value = node.nodeValue;
+        if (!value) return;
+        var updated = localizePlainText(value);
+        if (updated !== value) {
+            node.nodeValue = updated;
+        }
+    }
+
+    var LOCALIZE_ATTRS = ['placeholder', 'title', 'aria-label', 'data-original-title'];
+
+    function localizeAttributes(element) {
+        if (!element.getAttribute || SKIP_TAGS[element.nodeName]) return;
+        if (element.closest && element.closest('[data-no-localize]')) return;
+        for (var i = 0; i < LOCALIZE_ATTRS.length; i += 1) {
+            var attr = LOCALIZE_ATTRS[i];
+            var value = element.getAttribute(attr);
+            if (!value) continue;
+            var updated = localizePlainText(value);
+            if (updated !== value) {
+                element.setAttribute(attr, updated);
+            }
+        }
+    }
+
+    function localizeDom(root) {
+        if (!root) return;
+        if (root.nodeType === 3) {
+            localizeTextNode(root);
+            return;
+        }
+        if (root.nodeType !== 1 || SKIP_TAGS[root.nodeName]) return;
+        localizeAttributes(root);
+        var walker = document.createTreeWalker(
+            root,
+            NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+            null
+        );
+        var node = walker.nextNode();
+        while (node) {
+            if (node.nodeType === 3) {
+                localizeTextNode(node);
+            } else {
+                localizeAttributes(node);
+            }
+            node = walker.nextNode();
+        }
+    }
+
+    function watchDynamicContent() {
+        if (!window.MutationObserver || !document.body) return;
+        var observer = new MutationObserver(function (mutations) {
+            mutations.forEach(function (mutation) {
+                if (mutation.type === 'childList') {
+                    mutation.addedNodes.forEach(function (node) {
+                        localizeDom(node);
+                    });
+                } else if (mutation.type === 'characterData') {
+                    localizeTextNode(mutation.target);
+                }
+            });
+        });
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
+    }
+
     window.AP_I18N = {
         lang: lang,
         isFa: isFa,
         calendar: isFa ? 'jalali' : 'gregorian',
         toFaDigits: toFaDigits,
         toEnDigits: toEnDigits,
+        localizePlainText: localizePlainText,
+        localizeDom: localizeDom,
         normalizeDateToISO: normalizeDateToISO,
         normalizeDateToJalali: normalizeDateToJalali,
         jalaliToGregorian: jalaliToGregorian,
@@ -202,6 +300,9 @@
         prepareDateInputs();
         prepareMonthInputs();
         prepareTimeInputs();
+        // بعد از آماده‌سازی اینپوت‌ها، متن‌های صفحه یکدست می‌شوند.
+        localizeDom(document.body);
+        watchDynamicContent();
     }
 
     if (document.readyState === 'loading') {

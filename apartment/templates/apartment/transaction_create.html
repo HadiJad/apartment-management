@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% load static %}
 {% load jalali_tags %}
 {% block content %}
@@ -120,7 +121,7 @@
                                         سهم این واحد
                                     </span>
                                     <strong id="debtShare" class="text-warning">
-                                        {{ 0|local_digits }} ریال
+                                        {{ 0|local_digits }} {% translate "ریال" %}
                                     </strong>
                                 </div>
                             </div>
@@ -130,7 +131,7 @@
                                         پرداخت قبلی
                                     </span>
                                     <strong id="debtPaid" class="text-info">
-                                        {{ 0|local_digits }} ریال
+                                        {{ 0|local_digits }} {% translate "ریال" %}
                                     </strong>
                                 </div>
                             </div>
@@ -140,7 +141,7 @@
                                         مانده بدهی
                                     </span>
                                     <strong id="debtRemaining">
-                                        {{ 0|local_digits }} ریال
+                                        {{ 0|local_digits }} {% translate "ریال" %}
                                     </strong>
                                 </div>
                             </div>
@@ -168,7 +169,7 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label text-muted small mb-2">
-                        مبلغ پرداختی (ریال)
+                        {% translate "مبلغ پرداختی (ریال)" %}
                     </label>
                     <input type="text" id="amountInput" name="amount" class="form-control custom-input fw-bold" style="color: var(--ap-success) !important;" placeholder="مثلاً 500,000" required>
                     <div id="tomanOutput" class="small mt-1 text-info" style="min-height: 20px;">
@@ -506,13 +507,13 @@ document.addEventListener('DOMContentLoaded', function () {
             debtTitle.textContent = '-';
         }
         if (debtShare) {
-            debtShare.textContent = '{{ 0|local_digits }} ریال';
+            debtShare.textContent = '{{ 0|local_digits }} {% translate "ریال" %}';
         }
         if (debtPaid) {
-            debtPaid.textContent = '{{ 0|local_digits }} ریال';
+            debtPaid.textContent = '{{ 0|local_digits }} {% translate "ریال" %}';
         }
         if (debtRemaining) {
-            debtRemaining.textContent = '{{ 0|local_digits }} ریال';
+            debtRemaining.textContent = '{{ 0|local_digits }} {% translate "ریال" %}';
         }
         // پاک کردن فیلدهای مخفی
         if (debtIdHidden) {
@@ -542,13 +543,13 @@ document.addEventListener('DOMContentLoaded', function () {
             debtTitle.textContent = debt.title || '-';
         }
         if (debtShare) {
-            debtShare.textContent = formatNumber(share) + ' ریال';
+            debtShare.textContent = formatNumber(share) + ' {% translate "ریال" %}';
         }
         if (debtPaid) {
-            debtPaid.textContent = formatNumber(paid) + ' ریال';
+            debtPaid.textContent = formatNumber(paid) + ' {% translate "ریال" %}';
         }
         if (debtRemaining) {
-            debtRemaining.textContent = formatNumber(remaining) + ' ریال';
+            debtRemaining.textContent = formatNumber(remaining) + ' {% translate "ریال" %}';
         }
         updateSubmitButton();
     }
@@ -994,7 +995,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 } else if (jalaliDateStr) {
                     displayText += ` ${toPersianDigits(jalaliDateStr)}`;
                 }
-                displayText += ` | مانده: ${formatNumber(expense.remaining)} ریال`;
+                displayText += ` | مانده: ${formatNumber(expense.remaining)} {% translate "ریال" %}`;
                 option.textContent = displayText;
                 buildingExpenseSelect.appendChild(option);
             });
@@ -1009,7 +1010,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 totalOption.dataset.remaining = buildingTotalRemaining;
                 totalOption.dataset.isTotal = '1';
                 totalOption.textContent =
-                    `جمع کل بدهی(هزینه) | مانده: ${formatNumber(buildingTotalRemaining)} ریال`;
+                    `جمع کل بدهی(هزینه) | مانده: ${formatNumber(buildingTotalRemaining)} {% translate "ریال" %}`;
                 buildingExpenseSelect.appendChild(totalOption);
             }
         })
@@ -1091,7 +1092,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 option.dataset.paid = charge.paid || 0;
                 option.dataset.remaining = charge.remaining || 0;
                 // تبدیل عنوان به فارسی (در صورت داشتن عدد)
-                option.textContent = `${toPersianDigits(charge.title)} | مانده: ${formatNumber(charge.remaining)} ریال`;
+                option.textContent = `${toPersianDigits(charge.title)} | مانده: ${formatNumber(charge.remaining)} {% translate "ریال" %}`;
                 monthlyChargeSelect.appendChild(option);
             });
 
@@ -1105,7 +1106,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 totalOption.dataset.remaining = monthlyTotalRemaining;
                 totalOption.dataset.isTotal = '1';
                 totalOption.textContent =
-                    `جمع کل بدهی(شارژ) | مانده: ${formatNumber(monthlyTotalRemaining)} ریال`;
+                    `جمع کل بدهی(شارژ) | مانده: ${formatNumber(monthlyTotalRemaining)} {% translate "ریال" %}`;
                 monthlyChargeSelect.appendChild(totalOption);
             }
         })
@@ -1374,7 +1375,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const confirmMessage =
                 'آیا مطمئن به پرداخت کل بدهی به صورت یکجا هستید؟\n\n' +
                 totalLabel + '\n' +
-                'مبلغ: ' + formatNumber(selectedDebtRemaining) + ' ریال';
+                'مبلغ: ' + formatNumber(selectedDebtRemaining) + ' {% translate "ریال" %}';
             if (window.confirm(confirmMessage)) {
                 bulkSubmitConfirmed = true;
                 // ارسال نهایی بدون اجرای مجدد همین رویداد

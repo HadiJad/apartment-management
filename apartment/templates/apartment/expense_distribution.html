@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load humanize %}
+{% load i18n %}
 {% load jalali_tags %}
 
 {% block content %}
@@ -22,7 +23,7 @@
                     <h5 class="mb-0 text-white"><i class="fas fa-calculator ms-2 text-warning"></i> جزئیات تسهیم هزینه</h5>
                 </div>
                 <div class="col-md-6 text-md-end mt-2 mt-md-0">
-                    <span class="badge bg-success text-white px-3 py-2" style="font-size: 0.9rem;">مبلغ کل: {{ expense.amount|local_intcomma }} ریال</span>
+                    <span class="badge bg-success text-white px-3 py-2" style="font-size: 0.9rem;">{% blocktrans with amount=expense.amount|local_intcomma %}مبلغ کل: {{ amount }} ریال{% endblocktrans %}</span>
                 </div>
             </div>
         </div>
@@ -50,7 +51,7 @@
                             <th class="py-3 px-4">شماره واحد</th>
                             <th class="py-3">نام ساکن / مالک</th>
                             <th class="py-3">مبنای محاسبه هنگام ثبت</th>
-                            <th class="py-3">سهم تخصیص یافته (ریال)</th>
+                            <th class="py-3">{% translate "سهم تخصیص یافته (ریال)" %}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -59,7 +60,7 @@
                             <td class="py-3 px-4 fw-bold">واحد {{ item.unit_number|local_digits }}</td>
                             <td>{{ item.owner_name }}</td>
                             <td class="text-muted small">{{ item.basis_text }}</td>
-                            <td class="fw-bold text-success">{{ item.share_amount|local_intcomma }} ریال</td>
+                            <td class="fw-bold text-success">{{ item.share_amount|local_intcomma }} {% translate "ریال" %}</td>
                         </tr>
                         {% endfor %}
                     </tbody>

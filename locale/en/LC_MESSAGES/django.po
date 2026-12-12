@@ -613,3 +613,20 @@ msgstr "Unpaid items"
 #: apartment/templates/base.html:313
 msgid "بستن"
 msgstr "Close"
+
+#: apartment/templates/apartment/expense_distribution.html
+msgid "ریال"
+msgstr "$"
+
+#: apartment/templates/apartment/transaction_create.html
+msgid "مبلغ پرداختی (ریال)"
+msgstr "Paid amount ($)"
+
+#: apartment/templates/apartment/expense_distribution.html
+msgid "سهم تخصیص یافته (ریال)"
+msgstr "Allocated share ($)"
+
+#: apartment/templates/apartment/expense_distribution.html
+#, python-format
+msgid "مبلغ کل: %(amount)s ریال"
+msgstr "Total amount: %(amount)s $"
