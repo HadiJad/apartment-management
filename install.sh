@@ -5,7 +5,7 @@
 # This script lives in the repository root (next to manage.py) and
 # performs the full installation:
 #   1) Create a Python virtual environment
-#   2) Install dependencies (offline from wheels/ first, online fallback)
+#   2) Install dependencies offline from wheels/ (no network needed)
 #   3) Generate .env with a random secret key
 #   4) Run migrate and collectstatic
 #   5) Create and start a systemd service (when systemd is available)
@@ -14,8 +14,8 @@
 #   bash install.sh                 # full install + systemd service
 #   sudo bash install.sh            # same, with root access
 #   bash install.sh --no-service    # prepare only (no systemd)
-#   bash install.sh --offline       # never use the network
-#   bash install.sh --online        # allow online fallback if needed
+#   bash install.sh --online        # allow online fallback if wheels fail
+#   bash install.sh --offline       # never use the network (default)
 #
 # Tunable environment variables:
 #   PYTHON_BIN=python3.12 VENV_DIR=/opt/venv GUNICORN_BIND=0.0.0.0:8000 \
@@ -51,7 +51,7 @@ REQUIREMENTS="$PROJECT_DIR/requirements.txt"
 WHEELS_DIR="$PROJECT_DIR/wheels"
 
 INSTALL_SERVICE=1
-ALLOW_ONLINE=1
+ALLOW_ONLINE=0
 
 say()  { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
 warn() { printf '\n\033[1;33m[!] %s\033[0m\n' "$*"; }
@@ -65,8 +65,8 @@ Usage:
   bash install.sh                 full install + systemd service
   sudo bash install.sh            same, with root access
   bash install.sh --no-service    prepare only (no systemd)
-  bash install.sh --offline       never use the network
-  bash install.sh --online        allow online fallback if needed
+  bash install.sh --offline       never use the network (default)
+  bash install.sh --online        allow online fallback if wheels fail
   bash install.sh --help          show this help
 
 Environment variables:
@@ -131,7 +131,7 @@ source "$VENV_DIR/bin/activate"
 python -m pip --version >/dev/null 2>&1 || python -m ensurepip --upgrade >/dev/null 2>&1 || true
 
 # ------------------------------------------------------------
-# 2) Install dependencies: offline first, online fallback
+# 2) Install dependencies offline from the bundled wheels
 # ------------------------------------------------------------
 installed=0
 
@@ -152,7 +152,7 @@ if [ "$installed" -eq 0 ]; then
         say "Installing dependencies online from PyPI"
         python -m pip install --disable-pip-version-check -r "$REQUIREMENTS"
     else
-        die "Offline install failed and --offline is enabled."
+        die "Offline install failed. Run with --online to allow a PyPI fallback."
     fi
 fi
 
@@ -180,6 +180,8 @@ DJANGO_DEBUG=0
 DJANGO_SECRET_KEY=${SECRET_KEY}
 DJANGO_ALLOWED_HOSTS=${ALLOWED_HOSTS_VALUE}
 DJANGO_CSRF_TRUSTED_ORIGINS=${CSRF_VALUE}
+GEO_LANGUAGE_DETECTION=1
+GEO_LANGUAGE_TRUST_X_FORWARDED_FOR=1
 ENVEOF
     umask 022
     chmod 600 "$PROJECT_DIR/.env"

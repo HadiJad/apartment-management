@@ -53,6 +53,10 @@ apartment-management/            # ریشه پروژه (مخزن گیت)
 │   ├── urls.py
 │   ├── admin.py
 │   ├── context_processors.py
+│   ├── middleware.py           # انتخاب زبان اولیه بر اساس IP
+│   ├── geoip.py                # تشخیص آفلاین IP ایران
+│   ├── data/
+│   │   └── iran_ip_ranges.txt  # محدوده‌های IPv4/IPv6 (بدون اینترنت)
 │   ├── debt_calculator.py
 │   ├── widgets.py
 │   ├── templatetags/jalali_tags.py
@@ -123,6 +127,10 @@ apartment-management/            # ریشه پروژه (مخزن گیت)
 - `TIME_ZONE = 'Asia/Tehran'`
 - `USE_I18N = True` و `USE_TZ = True`
 - `LocaleMiddleware` بعد از `SessionMiddleware` قرار دارد.
+- `apartment.middleware.IPLanguageMiddleware` دقیقاً بعد از
+  `LocaleMiddleware` قرار دارد و زبان اولیه را از IP تعیین می‌کند.
+- `GEO_LANGUAGE_DETECTION` و `GEO_LANGUAGE_TRUST_X_FORWARDED_FOR` تشخیص
+  آفلاین IP را فعال/تنظیم می‌کنند.
 - `STATIC_ROOT = BASE_DIR / 'staticfiles'`
 - `STORAGES['staticfiles'] = whitenoise...CompressedStaticFilesStorage`
 - `WhiteNoiseMiddleware` برای سرو استاتیک در حالت اجرای واقعی
@@ -135,6 +143,8 @@ DJANGO_DEBUG=0
 DJANGO_SECRET_KEY=...
 DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
 DJANGO_CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000
+GEO_LANGUAGE_DETECTION=1
+GEO_LANGUAGE_TRUST_X_FORWARDED_FOR=1
 ```
 
 ---
@@ -147,7 +157,31 @@ DJANGO_CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000
 - زیرمنو شامل «FA + پرچم ایران» و «EN + پرچم بریتانیا» است.
 - فرم به مسیر استاندارد Django یعنی `/i18n/setlang/` ارسال می‌شود.
 - پرچم‌ها به‌صورت SVG محلی در `static/apartment/img/` قرار دارند (آفلاین).
-- زبان در session/cookie ذخیره می‌شود (رفتار پیش‌فرض Django).
+- زبان انتخاب‌شده در cookie زبان Django ذخیره می‌شود.
+
+### ۵.۱.۱ انتخاب خودکار زبان اولیه بر اساس IP (آفلاین)
+
+زبان پیش‌فرض پروژه فارسی است. تا وقتی کاربر خودش زبانی انتخاب نکرده،
+`apartment.middleware.IPLanguageMiddleware` تصمیم می‌گیرد:
+
+| IP کاربر | زبان اولیه |
+|----------|------------|
+| IP عمومی ایران | فارسی (`fa`) |
+| IP عمومی خارج از ایران | انگلیسی (`en`) |
+| IP خصوصی / loopback / شبکه داخلی | فارسی (`fa`) |
+| داده IP در دسترس نباشد | فارسی (`fa`) |
+
+قواعد:
+
+- انتخاب دستی زبان توسط کاربر (cookie با نام `django_language`) همیشه
+  اولویت دارد و هرگز بازنویسی نمی‌شود.
+- تشخیص با فایل محلی `apartment/data/iran_ip_ranges.txt` انجام می‌شود
+  (IPv4 و IPv6). **هیچ API خارجی و هیچ درخواست اینترنتی ارسال نمی‌شود.**
+- پشت پراکسی، IP واقعی از `X-Forwarded-For` یا `X-Real-IP` خوانده می‌شود.
+  اگر سامانه مستقیم روی اینترنت است و نباید به این هدرها اعتماد کرد،
+  `GEO_LANGUAGE_TRUST_X_FORWARDED_FOR=0` بگذارید.
+- برای غیرفعال‌کردن کامل این قابلیت `GEO_LANGUAGE_DETECTION=0` بگذارید تا
+  همیشه `LANGUAGE_CODE = 'fa'` اعمال شود.
 
 ### ۵.۲ نمایش یا مخفی بودن آیکن زبان
 
@@ -297,9 +331,9 @@ sudo bash install.sh
 اسکریپت به‌صورت خودکار:
 
 1. محیط مجازی `venv` را در ریشه پروژه می‌سازد.
-2. بسته‌ها را ابتدا **آفلاین** از پوشه `wheels/` نصب می‌کند و اگر فایل‌های
-   wheels با نسخه Python یا معماری سیستم سازگار نباشند، به‌صورت خودکار از
-   PyPI نصب می‌کند (با `--offline` این حالت آنلاین غیرفعال می‌شود).
+2. بسته‌ها را **آفلاین** از پوشه `wheels/` نصب می‌کند و هیچ اتصالی به
+   اینترنت برقرار نمی‌کند. اگر wheels با نسخه Python یا معماری سیستم
+   سازگار نبودند، با `bash install.sh --online` اجازه نصب از PyPI بدهید.
 3. فایل `.env` و کلید امنیتی تصادفی را در ریشه پروژه می‌سازد.
 4. `migrate` و `collectstatic` اجرا می‌کند.
 5. سرویس `/etc/systemd/system/django_apratment.service` را می‌سازد.
@@ -346,6 +380,9 @@ python manage.py runserver 0.0.0.0:8000
 - Bootstrap، jQuery، FontAwesome، تقویم شمسی و ساعت‌گزین همه محلی هستند.
 - هیچ CDN استفاده نمی‌شود.
 - فونت فارسی Vazirmatn در `static/persian-timepicker/fonts/` قرار دارد.
+- تشخیص زبان بر اساس IP از فایل محلی
+  `apartment/data/iran_ip_ranges.txt` استفاده می‌کند و به سرویس آنلاین
+  متصل نمی‌شود.
 - `collectstatic` خروجی را در `staticfiles/` می‌گذارد و WhiteNoise آن را
   سرو می‌کند.
 

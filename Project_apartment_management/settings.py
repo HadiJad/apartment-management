@@ -88,6 +88,9 @@ MIDDLEWARE = [
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
+    # باید بعد از LocaleMiddleware باشد تا زبان تشخیص‌داده‌شده از IP
+    # را روی انتخاب خودکار Accept-Language اعمال کند.
+    'apartment.middleware.IPLanguageMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -163,6 +166,28 @@ LANGUAGES = [
 LOCALE_PATHS = [
     BASE_DIR / 'locale',
 ]
+
+# ------------------------------------------------------------
+# انتخاب زبان اولیه بر اساس IP کاربر (کاملاً آفلاین)
+#
+# - کاربر ایرانی: فارسی
+# - کاربر غیرایرانی: انگلیسی
+# - انتخاب دستی کاربر با کلید زبان همیشه اولویت دارد.
+# - آدرس‌های محلی/خصوصی (شبکه داخلی و localhost) ایرانی در نظر
+#   گرفته می‌شوند تا اجرای آفلاین پیش‌فرض فارسی بماند.
+# - داده‌های محدوده IP ایران در apartment/data/iran_ip_ranges.txt
+#   قرار دارد و هیچ درخواست اینترنتی ارسال نمی‌شود.
+# ------------------------------------------------------------
+GEO_LANGUAGE_DETECTION = os.environ.get(
+    'GEO_LANGUAGE_DETECTION', '1'
+).strip().lower() not in ('0', 'false', 'no', 'off')
+
+# اگر سامانه پشت پراکسی/لودبالانسر است، IP واقعی از هدرهای
+# X-Forwarded-For / X-Real-IP خوانده می‌شود. در صورت نیاز
+# می‌توانید آن را با GEO_LANGUAGE_TRUST_X_FORWARDED_FOR=0 خاموش کنید.
+GEO_LANGUAGE_TRUST_X_FORWARDED_FOR = os.environ.get(
+    'GEO_LANGUAGE_TRUST_X_FORWARDED_FOR', '1'
+).strip().lower() not in ('0', 'false', 'no', 'off')
 
 TIME_ZONE = 'Asia/Tehran'
 

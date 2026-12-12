@@ -51,15 +51,16 @@ bash restart.sh    # restart
 bash uninstall.sh  # remove service (keeps data)
 ```
 
-The installer first tries a fully **offline** install from `wheels/`. If the
-wheel set is not compatible with your Python/architecture, it falls back to an
-online `pip install` automatically. Use `bash install.sh --offline` to forbid
-network access, or `--online` to allow the fallback explicitly.
+The installer is **offline by default** and installs everything from the
+bundled `wheels/` directory — no internet connection is required. Only if
+those wheels do not match your Python version/architecture, pass `--online`
+to allow a PyPI fallback.
 
 نصب روی سرور: مخزن را clone کنید و از ریشه پروژه `sudo bash install.sh` را
-اجرا کنید. اگر systemd ندارید از `--no-service` استفاده کنید. نصب‌کننده ابتدا
-بسته‌ها را آفلاین از `wheels/` نصب می‌کند و در صورت ناسازگاری، به‌صورت خودکار
-از PyPI نصب می‌کند.
+اجرا کنید. اگر systemd ندارید از `--no-service` استفاده کنید. نصب‌کننده
+به‌صورت پیش‌فرض و کاملاً **آفلاین** از `wheels/` نصب می‌کند و به اینترنت نیاز
+ندارد؛ فقط در صورت ناسازگاری wheels با نسخه Python/معماری سیستم، با
+`--online` اجازه نصب از PyPI بدهید.
 
 ---
 
@@ -71,6 +72,9 @@ network access, or `--online` to allow the fallback explicitly.
 - Monthly charges / شارژ ماهانه
 - Unpaid report with compact date filter / گزارش پرداخت‌نشده
 - FA/EN language switcher (admin-controlled) / انتخاب زبان با کنترل مدیر
+- Automatic first language by IP: Persian for Iran, English elsewhere
+  (offline detection) / انتخاب خودکار زبان بر اساس IP: فارسی برای ایران و
+  انگلیسی برای سایر کشورها (تشخیص آفلاین)
 - Jalali ↔ Gregorian calendars / تقویم جلالی و میلادی
 - Local fonts, icons, and pickers (no CDN) / فونت و آیکن محلی، بدون CDN
 - systemd service `django_apratment.service`

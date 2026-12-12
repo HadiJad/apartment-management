@@ -2515,29 +2515,23 @@ def login_view(request):
     else:
         form = AuthenticationForm()
 
-    # برچسب‌ها، راهنماها و پیام‌های فرم ورود به فارسی
-    form.fields['username'].label = 'نام کاربری'
-    form.fields['password'].label = 'رمز عبور'
+    # برچسب‌ها و راهنماها از سیستم ترجمه استفاده می‌کنند تا در حالت
+    # انگلیسی نیز درست نمایش داده شوند.
+    form.fields['username'].label = _('نام کاربری')
+    form.fields['password'].label = _('رمز عبور')
     form.fields['username'].widget.attrs.update({
         'class': 'form-control',
-        'placeholder': 'نام کاربری خود را وارد کنید',
-        'title': 'نام کاربری خود را وارد کنید',
+        'placeholder': _('نام کاربری خود را وارد کنید'),
+        'title': _('نام کاربری خود را وارد کنید'),
         'autocomplete': 'username',
         'autofocus': True,
     })
     form.fields['password'].widget.attrs.update({
         'class': 'form-control',
-        'placeholder': 'رمز عبور خود را وارد کنید',
-        'title': 'رمز عبور خود را وارد کنید',
+        'placeholder': _('رمز عبور خود را وارد کنید'),
+        'title': _('رمز عبور خود را وارد کنید'),
         'autocomplete': 'current-password',
     })
-    form.fields['username'].error_messages['required'] = 'وارد کردن نام کاربری الزامی است.'
-    form.fields['password'].error_messages['required'] = 'وارد کردن رمز عبور الزامی است.'
-    form.error_messages = {
-        **form.error_messages,
-        'invalid_login': 'نام کاربری یا رمز عبور اشتباه است. لطفاً دوباره تلاش کنید.',
-        'inactive': 'این حساب کاربری غیرفعال است.',
-    }
 
     if request.method == 'POST' and form.is_valid():
         login(request, form.get_user())

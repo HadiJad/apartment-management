@@ -53,6 +53,10 @@ apartment-management/           # repository root
 │   ├── urls.py
 │   ├── admin.py
 │   ├── context_processors.py
+│   ├── middleware.py           # IP-based default language
+│   ├── geoip.py                # offline Iran IP lookup
+│   ├── data/
+│   │   └── iran_ip_ranges.txt  # bundled IPv4/IPv6 ranges (no network)
 │   ├── debt_calculator.py
 │   ├── widgets.py
 │   ├── templatetags/jalali_tags.py
@@ -122,6 +126,10 @@ Key settings:
 - `TIME_ZONE = 'Asia/Tehran'`
 - `USE_I18N = True`, `USE_TZ = True`
 - `LocaleMiddleware` is placed after `SessionMiddleware`.
+- `apartment.middleware.IPLanguageMiddleware` is placed right after
+  `LocaleMiddleware` and applies the IP-based default language.
+- `GEO_LANGUAGE_DETECTION` and `GEO_LANGUAGE_TRUST_X_FORWARDED_FOR` enable
+  and tune the offline IP detection.
 - `STATIC_ROOT = BASE_DIR / 'staticfiles'`
 - `STORAGES['staticfiles']` uses WhiteNoise `CompressedStaticFilesStorage`
 - `WhiteNoiseMiddleware` serves static files in production
@@ -134,6 +142,8 @@ DJANGO_DEBUG=0
 DJANGO_SECRET_KEY=...
 DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
 DJANGO_CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000
+GEO_LANGUAGE_DETECTION=1
+GEO_LANGUAGE_TRUST_X_FORWARDED_FOR=1
 ```
 
 ---
@@ -146,7 +156,31 @@ DJANGO_CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000
 - The submenu contains `FA + Iran flag` and `EN + UK flag`.
 - It submits to Django's standard `/i18n/setlang/` endpoint.
 - Flags are local SVG files in `static/apartment/img/` (fully offline).
-- The selected language is stored in the Django session/cookie.
+- The selected language is stored in the Django language cookie.
+
+### 5.1.1 Automatic first language by IP (offline)
+
+Persian is the default language of the project. Before the user chooses a
+language, `apartment.middleware.IPLanguageMiddleware` decides:
+
+| Client IP | Initial language |
+|-----------|------------------|
+| Iranian public IP | Persian (`fa`) |
+| Non-Iranian public IP | English (`en`) |
+| Private / loopback / LAN IP | Persian (`fa`) |
+| IP data unavailable | Persian (`fa`) |
+
+Rules:
+
+- An explicit selection with the language switcher (the Django
+  `django_language` cookie) always wins and is never overridden.
+- Detection uses the bundled `apartment/data/iran_ip_ranges.txt`
+  (IPv4 + IPv6). **No external API and no internet request is made.**
+- Behind a reverse proxy the real IP is read from `X-Forwarded-For` or
+  `X-Real-IP`. Set `GEO_LANGUAGE_TRUST_X_FORWARDED_FOR=0` if the app is
+  exposed directly and those headers should be ignored.
+- Set `GEO_LANGUAGE_DETECTION=0` to disable the feature entirely (the project
+  then always uses `LANGUAGE_CODE = 'fa'`).
 
 ### 5.2 Showing or hiding the language icon
 
@@ -295,9 +329,9 @@ sudo bash install.sh
 The script automatically:
 
 1. Creates the `venv` virtual environment in the repository root.
-2. Installs packages **offline** from `wheels/` first; if the wheels are not
-   compatible with your Python version or architecture, it falls back to PyPI
-   automatically (disable with `--offline`).
+2. Installs packages **offline** from `wheels/`. No network is used. If the
+   wheels are not compatible with your Python version or architecture, run
+   `bash install.sh --online` to allow a PyPI fallback.
 3. Generates `.env` and a random secret key in the repository root.
 4. Runs `migrate` and `collectstatic`.
 5. Creates `/etc/systemd/system/django_apratment.service`.
@@ -345,6 +379,8 @@ python manage.py runserver 0.0.0.0:8000
   picker are all local.
 - No CDN is used.
 - The Persian Vazirmatn font lives in `static/persian-timepicker/fonts/`.
+- IP-based language detection uses a bundled local data file
+  (`apartment/data/iran_ip_ranges.txt`); it never calls an online service.
 - `collectstatic` writes to `staticfiles/` and WhiteNoise serves it.
 
 If you add a new static file:
