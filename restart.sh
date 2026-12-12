@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-# راه‌اندازی مجدد سرویس سامانه مدیریت ساختمان
+# Apartment Management - restart service
 # ============================================================
 set -euo pipefail
 
@@ -19,7 +19,7 @@ if systemctl list-unit-files 2>/dev/null | grep -q "^${SERVICE_NAME}"; then
     sleep 1
     $SUDO systemctl --no-pager --full status "$SERVICE_NAME" | head -20 || true
 else
-    echo "[!] سرویس ${SERVICE_NAME} نصب نشده است. ابتدا install.sh را اجرا کنید."
-    echo "    مسیر پروژه: $PROJECT_DIR"
+    echo "[!] Service ${SERVICE_NAME} is not installed. Run install.sh first."
+    echo "    Project directory: $PROJECT_DIR"
     exit 1
 fi

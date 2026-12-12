@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-# توقف سرویس سامانه مدیریت ساختمان
+# Apartment Management - stop service
 # ============================================================
 set -euo pipefail
 
@@ -10,8 +10,8 @@ if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
 
 if systemctl list-unit-files 2>/dev/null | grep -q "^${SERVICE_NAME}"; then
     $SUDO systemctl stop "$SERVICE_NAME"
-    echo "[ok] سرویس ${SERVICE_NAME} متوقف شد."
+    echo "[ok] Service ${SERVICE_NAME} stopped."
 else
-    echo "[!] سرویس ${SERVICE_NAME} نصب نشده است."
+    echo "[!] Service ${SERVICE_NAME} is not installed."
     exit 1
 fi
