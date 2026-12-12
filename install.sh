@@ -228,14 +228,13 @@ username = os.environ["ADMIN_USERNAME"]
 password = os.environ["ADMIN_PASSWORD"]
 email = os.environ.get("ADMIN_EMAIL", "")
 
-user, created = User.objects.get_or_create(username=username)
+user, _ = User.objects.get_or_create(username=username)
 if email:
     user.email = email
 user.is_staff = True
 user.is_superuser = True
 user.set_password(password)
 user.save()
-print("ADMIN_STATUS=" + ("created" if created else "updated"))
 PY
 ) || die "Failed to create the default admin user."
 
