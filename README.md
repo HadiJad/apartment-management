@@ -18,21 +18,31 @@ payments, and unpaid reports.
 
 ---
 
-## Quick start (offline) / شروع سریع
+## Quick start / شروع سریع
 
-The installer scripts live in the parent folder, next to the project:
+Clone the repository and run the installer from the project root:
 
 ```bash
-cd /path/to/Apartment          # parent of Project_apartment_management
-bash install.sh
+git clone https://github.com/HadiJad/apartment-management.git
+cd apartment-management
+
+# Full install: virtualenv + database + static files + systemd service
+sudo bash install.sh
+
+# Or prepare only (no systemd), useful for local development:
+bash install.sh --no-service
+```
+
+Create an admin user after installation:
+
+```bash
 source venv/bin/activate
-cd Project_apartment_management
 python manage.py createsuperuser
 ```
 
 Then open `http://<server-ip>:8000/`.
 
-Service management is also run from the parent folder:
+Service management:
 
 ```bash
 bash start.sh      # start
@@ -41,8 +51,15 @@ bash restart.sh    # restart
 bash uninstall.sh  # remove service (keeps data)
 ```
 
-All dependencies are vendored in `Project_apartment_management/wheels/`; no
-internet connection is required during installation.
+The installer first tries a fully **offline** install from `wheels/`. If the
+wheel set is not compatible with your Python/architecture, it falls back to an
+online `pip install` automatically. Use `bash install.sh --offline` to forbid
+network access, or `--online` to allow the fallback explicitly.
+
+نصب روی سرور: مخزن را clone کنید و از ریشه پروژه `sudo bash install.sh` را
+اجرا کنید. اگر systemd ندارید از `--no-service` استفاده کنید. نصب‌کننده ابتدا
+بسته‌ها را آفلاین از `wheels/` نصب می‌کند و در صورت ناسازگاری، به‌صورت خودکار
+از PyPI نصب می‌کند.
 
 ---
 

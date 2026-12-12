@@ -4,6 +4,12 @@ __pycache__/
 *.sqbpro
 .env
 .env.*
+!.env.example
 media/
 staticfiles/
+venv/
+.venv/
+env*/
 *.log
+*.pid
+.DS_Store

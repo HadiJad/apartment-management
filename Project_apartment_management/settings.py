@@ -17,6 +17,29 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+# ------------------------------------------------------------
+# خواندن ساده فایل .env (بدون وابستگی اضافی)
+# متغیرهایی که از قبل در محیط تعریف شده‌اند اولویت دارند.
+# ------------------------------------------------------------
+def _load_env_file(path):
+    try:
+        lines = path.read_text(encoding='utf-8').splitlines()
+    except OSError:
+        return
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key:
+            os.environ.setdefault(key, value)
+
+
+_load_env_file(BASE_DIR / '.env')
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
@@ -31,7 +54,7 @@ DEBUG = os.environ.get('DJANGO_DEBUG', '1').strip().lower() not in (
     '0', 'false', 'no', 'off',
 )
 
-_default_hosts = '127.0.0.1,localhost,193.151.151.247'
+_default_hosts = '127.0.0.1,localhost'
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get('DJANGO_ALLOWED_HOSTS', _default_hosts).split(',')
@@ -41,7 +64,7 @@ CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(
         'DJANGO_CSRF_TRUSTED_ORIGINS',
-        'http://193.151.151.247:8000,http://127.0.0.1:8000,http://localhost:8000',
+        'http://127.0.0.1:8000,http://localhost:8000',
     ).split(',')
     if origin.strip()
 ]

@@ -27,48 +27,48 @@
 
 ## ۲. ساختار پوشه‌ها
 
-اسکریپت‌های نصب و اجرا در پوشه والد پروژه قرار دارند؛ یعنی یک سطح
-بالاتر از پوشه اصلی پروژه:
+اسکریپت‌های نصب و اجرا در **ریشه پروژه** (کنار `manage.py`) قرار دارند؛
+بنابراین کافی است مخزن را clone کنید و همان‌جا `install.sh` را اجرا کنید:
 
 ```
-Apartment/                        # پوشه والد
-├── install.sh                    # نصب آفلاین + ساخت سرویس systemd
+apartment-management/            # ریشه پروژه (مخزن گیت)
+├── install.sh                   # نصب + ساخت سرویس systemd
 ├── start.sh / stop.sh / restart.sh / uninstall.sh
-├── venv/                         # محیط مجازی (توسط install.sh ساخته می‌شود)
-└── Project_apartment_management/ # پوشه اصلی پروژه
-    ├── manage.py
-    ├── requirements.txt          # وابستگی‌های پایتون
-    ├── wheels/                   # فایل‌های whl برای نصب بدون اینترنت
-    ├── locale/en/...             # ترجمه انگلیسی (django.po / django.mo)
-    ├── docs/
-    │   ├── README.fa.md
-    │   └── README.en.md
-    ├── Project_apartment_management/   # تنظیمات اصلی پروژه
-    │   ├── settings.py
-    │   ├── urls.py
-    │   └── wsgi.py
-    ├── apartment/                # اپلیکیشن اصلی
-    │   ├── models.py
-    │   ├── views.py
-    │   ├── urls.py
-    │   ├── admin.py
-    │   ├── context_processors.py
-    │   ├── debt_calculator.py
-    │   ├── widgets.py
-    │   ├── templatetags/jalali_tags.py
-    │   ├── migrations/
-    │   ├── templates/
-    │   │   ├── base.html
-    │   │   └── apartment/...
-    │   └── static/
-    │       ├── apartment/css/theme.css
-    │       ├── apartment/js/...
-    │       └── persian-timepicker/...
-    └── media/                    # فایل‌های آپلودی (نباید در گیت باشد)
+├── .env.example                 # نمونه تنظیمات محیطی
+├── venv/                        # محیط مجازی (توسط install.sh ساخته می‌شود)
+├── manage.py
+├── requirements.txt             # وابستگی‌های پایتون
+├── wheels/                      # فایل‌های whl برای نصب بدون اینترنت
+├── locale/en/...                # ترجمه انگلیسی (django.po / django.mo)
+├── docs/
+│   ├── README.fa.md
+│   └── README.en.md
+├── Project_apartment_management/   # تنظیمات اصلی پروژه
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── apartment/                   # اپلیکیشن اصلی
+│   ├── models.py
+│   ├── views.py
+│   ├── urls.py
+│   ├── admin.py
+│   ├── context_processors.py
+│   ├── debt_calculator.py
+│   ├── widgets.py
+│   ├── templatetags/jalali_tags.py
+│   ├── migrations/
+│   ├── templates/
+│   │   ├── base.html
+│   │   └── apartment/...
+│   └── static/
+│       ├── apartment/css/theme.css
+│       ├── apartment/js/...
+│       └── persian-timepicker/...
+├── media/                      # فایل‌های آپلودی (نباید در گیت باشد)
+└── db.sqlite3                  # دیتابیس (نباید در گیت باشد)
 ```
 
-اسکریپت‌ها پوشه پروژه را به‌صورت خودکار در مسیر
-`Project_apartment_management` کنار خود پیدا می‌کنند؛ بنابراین لازم
+اسکریپت‌ها پوشه پروژه را به‌صورت خودکار پیدا می‌کنند؛ بنابراین لازم
 نیست مسیرها را دستی تنظیم کنید.
 
 ---
@@ -98,7 +98,7 @@ Apartment/                        # پوشه والد
 1. مدل را در `models.py` تغییر دهید.
 2. اجرا کنید:
    ```bash
-   source ../venv/bin/activate
+   source venv/bin/activate
    python manage.py makemigrations apartment
    python manage.py migrate
    ```
@@ -133,8 +133,8 @@ Apartment/                        # پوشه والد
 ```
 DJANGO_DEBUG=0
 DJANGO_SECRET_KEY=...
-DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost,193.151.151.247
-DJANGO_CSRF_TRUSTED_ORIGINS=http://193.151.151.247:8000,...
+DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
+DJANGO_CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000
 ```
 
 ---
@@ -211,7 +211,7 @@ localized_number(value)          # عدد با ارقام مناسب زبان
 1. در قالب از `{% translate "متن فارسی" %}` استفاده کنید.
 2. اجرا کنید:
    ```bash
-   source ../venv/bin/activate
+   source venv/bin/activate
    python manage.py makemessages -l en
    ```
 3. فایل `locale/en/LC_MESSAGES/django.po` را تکمیل کنید.
@@ -277,26 +277,30 @@ localized_number(value)          # عدد با ارقام مناسب زبان
 
 ---
 
-## ۸. نصب و اجرا (آفلاین)
+## ۸. نصب و اجرا
 
 ### پیش‌نیازها
 
-- لینوکس با `bash` و `systemd`
-- Python 3.12
-- دسترسی `sudo` برای ساخت سرویس
+- لینوکس با `bash` (برای نصب سرویس: `systemd` و `sudo`)
+- Python 3.12 یا بالاتر
+- دسترسی `sudo` برای ساخت سرویس (اختیاری، با `--no-service` لازم نیست)
 
 ### نصب
 
 ```bash
-cd /path/to/Apartment      # پوشه والد که اسکریپت‌ها و پروژه در آن هستند
-bash install.sh
+git clone https://github.com/HadiJad/apartment-management.git
+cd apartment-management
+
+sudo bash install.sh
 ```
 
 اسکریپت به‌صورت خودکار:
 
-1. محیط مجازی `venv` را در پوشه والد می‌سازد.
-2. بسته‌ها را از پوشه `Project_apartment_management/wheels/` **بدون اینترنت** نصب می‌کند.
-3. فایل `.env` و کلید امنیتی را در پوشه پروژه می‌سازد.
+1. محیط مجازی `venv` را در ریشه پروژه می‌سازد.
+2. بسته‌ها را ابتدا **آفلاین** از پوشه `wheels/` نصب می‌کند و اگر فایل‌های
+   wheels با نسخه Python یا معماری سیستم سازگار نباشند، به‌صورت خودکار از
+   PyPI نصب می‌کند (با `--offline` این حالت آنلاین غیرفعال می‌شود).
+3. فایل `.env` و کلید امنیتی تصادفی را در ریشه پروژه می‌سازد.
 4. `migrate` و `collectstatic` اجرا می‌کند.
 5. سرویس `/etc/systemd/system/django_apratment.service` را می‌سازد.
 6. سرویس را enable و start می‌کند.
@@ -305,7 +309,6 @@ bash install.sh
 
 ```bash
 source venv/bin/activate
-cd Project_apartment_management
 python manage.py createsuperuser
 ```
 
@@ -326,14 +329,13 @@ bash uninstall.sh          # فقط سرویس حذف می‌شود؛ داده�
 bash uninstall.sh --purge  # venv و staticfiles هم حذف می‌شوند
 ```
 
-> `db.sqlite3` و `media/` هرگز به‌صورت خودکار حذف نمی‌شوند.
+> `db.sqlite3`، `media/` و `.env` هرگز به‌صورت خودکار حذف نمی‌شوند.
 
 ### اجرای دستی (توسعه)
 
 ```bash
-cd /path/to/Apartment
+cd /path/to/apartment-management
 source venv/bin/activate
-cd Project_apartment_management
 python manage.py runserver 0.0.0.0:8000
 ```
 
