@@ -44,6 +44,9 @@ GUNICORN_WORKERS="${GUNICORN_WORKERS:-3}"
 GUNICORN_BIND="${GUNICORN_BIND:-0.0.0.0:8000}"
 RUN_USER="${RUN_USER:-${SUDO_USER:-$(id -un)}}"
 RUN_GROUP="${RUN_GROUP:-$(id -gn "$RUN_USER" 2>/dev/null || id -gn)}"
+ADMIN_USERNAME="${ADMIN_USERNAME:-admin}"
+ADMIN_PASSWORD="${ADMIN_PASSWORD:-asd+123}"
+ADMIN_EMAIL="${ADMIN_EMAIL:-admin@example.com}"
 REQUIREMENTS="$PROJECT_DIR/requirements.txt"
 WHEELS_DIR="$PROJECT_DIR/wheels"
 
@@ -69,8 +72,7 @@ Usage:
 Environment variables:
   PYTHON_BIN, VENV_DIR, GUNICORN_BIND, GUNICORN_WORKERS, RUN_USER,
   SERVER_IP, DJANGO_ALLOWED_HOSTS, DJANGO_CSRF_TRUSTED_ORIGINS,
-  DJANGO_SUPERUSER_USERNAME, DJANGO_SUPERUSER_PASSWORD,
-  DJANGO_SUPERUSER_EMAIL
+  ADMIN_USERNAME, ADMIN_PASSWORD, ADMIN_EMAIL
 USAGE
 }
 
@@ -210,13 +212,36 @@ if [ "$(id -u)" -eq 0 ] && [ "$RUN_USER" != "root" ]; then
     done
 fi
 
-# Optional superuser: created automatically when these variables are set.
-if [ -n "${DJANGO_SUPERUSER_USERNAME:-}" ] && [ -n "${DJANGO_SUPERUSER_PASSWORD:-}" ]; then
-    say "Creating superuser"
-    DJANGO_SUPERUSER_EMAIL="${DJANGO_SUPERUSER_EMAIL:-admin@example.com}" \
-        python "$PROJECT_DIR/manage.py" createsuperuser --noinput \
-        || warn "Superuser was not created (it may already exist)."
-fi
+# Create (or update) the default superuser. Override with ADMIN_USERNAME,
+# ADMIN_PASSWORD and ADMIN_EMAIL environment variables.
+say "Creating default admin user"
+(cd "$PROJECT_DIR" && \
+    ADMIN_USERNAME="$ADMIN_USERNAME" \
+    ADMIN_PASSWORD="$ADMIN_PASSWORD" \
+    ADMIN_EMAIL="$ADMIN_EMAIL" \
+    python manage.py shell <<'PY'
+import os
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+username = os.environ["ADMIN_USERNAME"]
+password = os.environ["ADMIN_PASSWORD"]
+email = os.environ.get("ADMIN_EMAIL", "")
+
+user, created = User.objects.get_or_create(username=username)
+if email:
+    user.email = email
+user.is_staff = True
+user.is_superuser = True
+user.set_password(password)
+user.save()
+print("ADMIN_STATUS=" + ("created" if created else "updated"))
+PY
+) || die "Failed to create the default admin user."
+
+say "Admin user is ready."
+printf '    Username: %s\n    Password: %s\n' "$ADMIN_USERNAME" "$ADMIN_PASSWORD"
+printf '    Change this password after the first login.\n'
 
 # ------------------------------------------------------------
 # 5) systemd service
@@ -282,10 +307,15 @@ Service management:
   sudo systemctl restart ${SERVICE_NAME}
   sudo journalctl -u ${SERVICE_NAME} -f
 
-Create a superuser:
+Default admin login:
+  Username: ${ADMIN_USERNAME}
+  Password: ${ADMIN_PASSWORD}
+  (change this password after the first login)
+
+To change the admin password:
   cd "${PROJECT_DIR}"
   source "${VENV_DIR}/bin/activate"
-  python manage.py createsuperuser
+  python manage.py changepassword ${ADMIN_USERNAME}
 
 Manual run (without systemd):
   cd "${PROJECT_DIR}"
