@@ -2,7 +2,7 @@
 # Apartment Management — Python dependencies
 # برای نصب آفلاین از پوشه wheels استفاده می‌شود.
 # ============================================================
-Django==6.0.6
+Django==6.0.11
 asgiref==3.13.0
 sqlparse==0.6.1
 jdatetime==6.1.1
