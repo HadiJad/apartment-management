@@ -1,6 +1,6 @@
 # مستندات فارسی — سامانه مدیریت ساختمان
 
-> نسخه: ۲ (دوزبانه فارسی/انگلیسی با تقویم جلالی/میلادی)
+> نسخه: ۳ (دوزبانه فارسی/انگلیسی، پشتیبانی PWA موبایل و بروزرسانی امن)
 > مسیر پروژه: `Project_apartment_management`
 
 این سند تمام اجزای پروژه را توضیح می‌دهد تا در آینده بتوانید بخشی را
@@ -21,6 +21,9 @@
 - رابط دوزبانه فارسی/انگلیسی
 - تقویم جلالی برای فارسی و تقویم میلادی برای انگلیسی
 - حالت تاریک/روشن
+- قابلیت نصب و نمایش روی موبایل به‌صورت PWA (تمام‌صفحه، آیکن صفحه اصلی و
+  صفحه آفلاین)
+- بروزرسانی امن با یک دستور از GitHub (`update.sh`) با حفظ کامل داده‌ها
 - اجرای کامل آفلاین روی سرور لینوکس
 
 ---
@@ -33,6 +36,7 @@
 ```
 apartment-management/            # ریشه پروژه (مخزن گیت)
 ├── install.sh                   # نصب + ساخت سرویس systemd
+├── update.sh                    # بروزرسانی امن از GitHub (با حفظ داده‌ها)
 ├── start.sh / stop.sh / restart.sh / uninstall.sh
 ├── .env.example                 # نمونه تنظیمات محیطی
 ├── venv/                        # محیط مجازی (توسط install.sh ساخته می‌شود)
@@ -43,6 +47,7 @@ apartment-management/            # ریشه پروژه (مخزن گیت)
 ├── docs/
 │   ├── README.fa.md
 │   └── README.en.md
+├── backups/                     # پشتیبان‌های قبل از بروزرسانی (محلی، خارج از گیت)
 ├── Project_apartment_management/   # تنظیمات اصلی پروژه
 │   ├── settings.py
 │   ├── urls.py
@@ -51,6 +56,7 @@ apartment-management/            # ریشه پروژه (مخزن گیت)
 │   ├── models.py
 │   ├── views.py
 │   ├── urls.py
+│   ├── pwa.py                   # سرو /manifest.webmanifest و /sw.js
 │   ├── admin.py
 │   ├── context_processors.py
 │   ├── middleware.py           # انتخاب زبان اولیه بر اساس IP
@@ -65,7 +71,12 @@ apartment-management/            # ریشه پروژه (مخزن گیت)
 │   │   ├── base.html
 │   │   └── apartment/...
 │   └── static/
+│       ├── apartment/manifest.webmanifest
+│       ├── apartment/offline.html
 │       ├── apartment/css/theme.css
+│       ├── apartment/img/pwa-*.png
+│       ├── apartment/js/sw.js
+│       ├── apartment/js/pwa.js
 │       ├── apartment/js/...
 │       └── persian-timepicker/...
 ├── media/                      # فایل‌های آپلودی (نباید در گیت باشد)
@@ -256,6 +267,30 @@ localized_number(value)          # عدد با ارقام مناسب زبان
 5. برای متن‌های پویا/JS، کلید جدید را به دیکشنری
    `static/apartment/js/en-translator.js` اضافه کنید.
 
+### ۵.۷ پشتیبانی PWA موبایل
+
+پروژه روی اندروید و iOS به‌صورت Progressive Web App قابل نصب است:
+
+- فایل `apartment/static/apartment/manifest.webmanifest` نام برنامه، آیکن‌ها،
+  رنگ‌ها، حالت `display: standalone` و `scope: /` را تعریف می‌کند.
+- مسیرهای `/manifest.webmanifest` و `/sw.js` توسط `apartment/pwa.py` از ریشه
+  سایت سرو می‌شوند؛ هدر `Service-Worker-Allowed: /` باعث کنترل کل سایت توسط
+  سرویس‌ورکر می‌شود.
+- آیکن‌ها: `pwa-192.png`، `pwa-512.png`، `pwa-maskable-512.png` و
+  `apple-touch-icon.png` در `apartment/static/apartment/img/`.
+- فایل `static/apartment/js/pwa.js` سرویس‌ورکر را در `base.html` و
+  `login.html` ثبت می‌کند.
+- سرویس‌ورکر فقط فایل‌های استاتیک (CSS/JS/فونت) و صفحه آفلاین
+  (`offline.html`) را کش می‌کند و هرگز `media/`، صفحات ادمین یا پاسخ‌های
+  مالی/AJAX را کش نمی‌کند. ناوبری صفحات همیشه اولویت شبکه (network-first) دارد.
+- در مرورگر موبایل از «افزودن به صفحه اصلی / نصب برنامه» استفاده کنید تا در
+  حالت تمام‌صفحه اجرا شود. برای نصب PWA روی سرور باید HTTPS فعال باشد (یا در
+  تست از localhost استفاده کنید).
+
+بعد از تغییر `manifest.webmanifest`، `sw.js` یا فایل‌های استاتیک کش‌شده،
+مقدار `CACHE_NAME` در `sw.js` را افزایش دهید، سپس `collectstatic` و ری‌استارت
+سرویس را اجرا کنید.
+
 ---
 
 ## ۶. مسیرها و ویوها (`apartment/urls.py` و `views.py`)
@@ -264,6 +299,8 @@ localized_number(value)          # عدد با ارقام مناسب زبان
 |------|-----|---------|--------|
 | `/` | `home` | ورود | داشبورد |
 | `/login/` `/logout/` | `login` `logout` | عمومی | احراز هویت |
+| `/manifest.webmanifest` | `pwa_manifest` | عمومی | مانیفست PWA |
+| `/sw.js` | `service_worker` | عمومی | سرویس‌ورکر PWA |
 | `/units/` | `unit_list` | ورود | لیست واحدها |
 | `/units/create/` | `unit_create` | مدیر | ثبت واحد |
 | `/units/<id>/edit/` | `unit_update` | مدیر | ویرایش واحد |
@@ -339,12 +376,37 @@ sudo bash install.sh
 5. سرویس `/etc/systemd/system/django_apratment.service` را می‌سازد.
 6. سرویس را enable و start می‌کند.
 
-پس از نصب، کاربر مدیر ارشد بسازید:
+اسکریپت نصب یک کاربر مدیر پیش‌فرض با نام کاربری `admin` و رمز عبور
+`asd+123` می‌سازد (با متغیرهای `ADMIN_USERNAME`، `ADMIN_PASSWORD` و
+`ADMIN_EMAIL` قابل تغییر است). رمز عبور را بعد از اولین ورود تغییر دهید.
+
+### بروزرسانی امن از GitHub
 
 ```bash
-source venv/bin/activate
-python manage.py createsuperuser
+cd apartment-management
+sudo bash update.sh
 ```
+
+اسکریپت `update.sh` به‌صورت خودکار:
+
+1. آخرین تغییرات شاخه `main` را از `origin` (GitHub) دریافت می‌کند.
+2. در صورت وجود سرویس systemd، آن را برای تهیه پشتیبان مطمئن متوقف می‌کند.
+3. از `db.sqlite3` (با SQLite backup)، پوشه `media/` و فایل `.env` در مسیر
+   `backups/update-<timestamp>/` نسخه پشتیبان می‌گیرد.
+4. تغییرات محلی کد (در صورت وجود) را در `git stash` ذخیره و کد را به آخرین
+   کامیت به‌روز می‌کند. داده‌های کاربر (`db.sqlite3`، `media/`، `.env`،
+   `venv/`، `staticfiles/`) هرگز دست‌کاری نمی‌شوند.
+5. وابستگی‌ها را نصب (اول آفلاین از `wheels/`) و `migrate`، `collectstatic` و
+   `manage.py check` را اجرا می‌کند.
+6. سرویس را ری‌استارت می‌کند. در صورت بروز هر خطا، نسخه قبلی کد و دیتابیس
+   به‌صورت خودکار بازگردانی می‌شود.
+
+گزینه‌ها: `--online`، `--offline`، `--branch NAME`، `--no-restart`،
+`--no-backup`، `--help`. متغیرهای محیطی قابل تغییر: `REMOTE`، `BRANCH`،
+`VENV_DIR`، `BACKUP_DIR`، `SERVICE_NAME`، `RUN_USER`.
+
+پشتیبان‌های قدیمی در پوشه `backups/` باقی می‌مانند و در صورت نیاز باید
+دستی پاک شوند. این پوشه در `.gitignore` است و هرگز به GitHub ارسال نمی‌شود.
 
 ### مدیریت سرویس
 
@@ -352,6 +414,7 @@ python manage.py createsuperuser
 bash start.sh
 bash stop.sh
 bash restart.sh
+sudo bash update.sh
 sudo systemctl status django_apratment
 sudo journalctl -u django_apratment -f
 ```
@@ -403,9 +466,12 @@ python manage.py runserver 0.0.0.0:8000
   cp db.sqlite3 backup-$(date +%F).sqlite3
   tar czf media-backup-$(date +%F).tar.gz media/
   ```
+- پشتیبان‌های بروزرسانی: اسکریپت `update.sh` نسخه‌های پشتیبان را به‌صورت
+  محلی در پوشه `backups/` ذخیره می‌کند که در `.gitignore` قرار دارد. در صورت
+  کمبود فضای دیسک، پوشه‌های قدیمی را دستی حذف کنید.
 - **هیچ داده‌ای همراه پروژه به GitHub ارسال نمی‌شود.**
   `.gitignore` شامل `*.sqlite3`، `*.sqbpro`، `media/`، `staticfiles/`،
-  `*.log` و `.env` است.
+  `backups/`، `*.log` و `.env` است.
 
 ---
 
@@ -419,6 +485,8 @@ python manage.py runserver 0.0.0.0:8000
 | آیکن زبان دیده نمی‌شود | در `/settings/` گزینه نمایش را فعال کنید. |
 | ترجمه انگلیسی اعمال نمی‌شود | `python manage.py compilemessages` و سپس restart. |
 | سرویس بالا نمی‌آید | `sudo journalctl -u django_apratment -n 100` را ببینید. |
+| گزینه نصب/آپدیت PWA نمایش داده نمی‌شود | از HTTPS (یا localhost) استفاده کنید، `collectstatic` و restart را اجرا کنید و صفحه را تازه‌سازی کنید؛ پس از تغییر فایل‌های استاتیک `CACHE_NAME` را در `sw.js` افزایش دهید. |
+| بروزرسانی خطا داد یا قطع شد | `update.sh` نسخه قبلی کد و دیتابیس را برمی‌گرداند؛ پوشه `backups/update-*` را بررسی و در صورت ناسازگاری wheels با `--online` دوباره اجرا کنید. |
 
 ---
 
@@ -428,4 +496,6 @@ python manage.py runserver 0.0.0.0:8000
 - `SECRET_KEY` را در `.env` نگه دارید و در گیت قرار ندهید.
 - برای HTTPS، `CSRF_TRUSTED_ORIGINS` و تنظیمات امنیتی را به‌روز کنید.
 - دسترسی صفحه تنظیمات فقط برای `superuser` است.
-- رمز عبور پیش‌فرض هیچ کاربری در پروژه وجود ندارد؛ `createsuperuser` بزنید.
+- نصب‌کننده کاربر مدیر پیش‌فرض (`admin` / `asd+123`) می‌سازد؛ بلافاصله بعد از
+  اولین ورود رمز عبور را تغییر دهید یا قبل از اجرای `install.sh` متغیر
+  `ADMIN_PASSWORD` را تنظیم کنید.

@@ -1,6 +1,6 @@
 # English Documentation — Apartment Management
 
-> Version 2 — bilingual Persian/English with Jalali/Gregorian calendars
+> Version 3 — bilingual Persian/English, PWA mobile support, safe updates
 > Project path: `Project_apartment_management`
 
 This document describes every component of the project so you can safely
@@ -21,6 +21,8 @@ A Django application for apartment and building management:
 - Bilingual Persian/English UI
 - Jalali calendar in Persian, Gregorian calendar in English
 - Dark/light theme
+- Installable mobile PWA (standalone, home-screen icon, offline fallback)
+- Safe one-command update/upgrade from GitHub (`update.sh`) preserving data
 - Fully offline deployment on a Linux server
 
 ---
@@ -33,6 +35,7 @@ so cloning the repository is all you need:
 ```
 apartment-management/           # repository root
 ├── install.sh                  # install + systemd service
+├── update.sh                   # safe update from GitHub (keeps data)
 ├── start.sh / stop.sh / restart.sh / uninstall.sh
 ├── .env.example                # example environment file
 ├── venv/                       # virtual environment (created by install.sh)
@@ -43,6 +46,7 @@ apartment-management/           # repository root
 ├── docs/
 │   ├── README.fa.md
 │   └── README.en.md
+├── backups/                    # pre-update backups (local, ignored by git)
 ├── Project_apartment_management/   # project configuration
 │   ├── settings.py
 │   ├── urls.py
@@ -51,6 +55,7 @@ apartment-management/           # repository root
 │   ├── models.py
 │   ├── views.py
 │   ├── urls.py
+│   ├── pwa.py                  # serves /manifest.webmanifest and /sw.js
 │   ├── admin.py
 │   ├── context_processors.py
 │   ├── middleware.py           # IP-based default language
@@ -65,7 +70,12 @@ apartment-management/           # repository root
 │   │   ├── base.html
 │   │   └── apartment/...
 │   └── static/
+│       ├── apartment/manifest.webmanifest
+│       ├── apartment/offline.html
 │       ├── apartment/css/theme.css
+│       ├── apartment/img/pwa-*.png
+│       ├── apartment/js/sw.js
+│       ├── apartment/js/pwa.js
 │       ├── apartment/js/...
 │       └── persian-timepicker/...
 ├── media/                      # uploaded files (never commit)
@@ -255,6 +265,28 @@ so both calendar formats are accepted.
 5. For dynamic/JS strings, add a new key to the dictionary in
    `static/apartment/js/en-translator.js`.
 
+### 5.7 Mobile PWA support
+
+The project can be installed on Android/iOS as a Progressive Web App:
+
+- `apartment/static/apartment/manifest.webmanifest` defines app name, icons,
+  colors, `display: standalone`, and `scope: /`.
+- `/manifest.webmanifest` and `/sw.js` are served from the site root by
+  `apartment/pwa.py`; `sw.js` gets `Service-Worker-Allowed: /` so it controls
+  the whole site.
+- Icons: `pwa-192.png`, `pwa-512.png`, `pwa-maskable-512.png`, and
+  `apple-touch-icon.png` under `apartment/static/apartment/img/`.
+- `static/apartment/js/pwa.js` registers the service worker on `base.html`
+  and `login.html`.
+- The service worker caches only static assets (CSS/JS/fonts) and an offline
+  fallback page (`offline.html`). It never caches `media/`, admin pages, or
+  financial/AJAX responses. Page navigations are always network-first.
+- On mobile browsers use "Add to Home Screen" / "Install app" to launch it in
+  standalone mode. Installing requires HTTPS, or `localhost` during testing.
+
+After changing `manifest.webmanifest`, `sw.js`, or cached static assets,
+increase `CACHE_NAME` in `sw.js` and run `collectstatic` + service restart.
+
 ---
 
 ## 6. URLs and views (`apartment/urls.py`, `views.py`)
@@ -263,6 +295,8 @@ so both calendar formats are accepted.
 |-----|------|--------|---------|
 | `/` | `home` | authenticated | Dashboard |
 | `/login/`, `/logout/` | `login`, `logout` | public | Authentication |
+| `/manifest.webmanifest` | `pwa_manifest` | public | PWA manifest |
+| `/sw.js` | `service_worker` | public | PWA service worker |
 | `/units/` | `unit_list` | authenticated | Unit list |
 | `/units/create/` | `unit_create` | staff | Create unit |
 | `/units/<id>/edit/` | `unit_update` | staff | Edit unit |
@@ -336,13 +370,37 @@ The script automatically:
 4. Runs `migrate` and `collectstatic`.
 5. Creates `/etc/systemd/system/django_apratment.service`.
 6. Enables and starts the service.
+7. Creates the default admin user `admin` / `asd+123` (override with
+   `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL`; change the password after
+   first login).
 
-Create the superuser after installation:
+### Safe update from GitHub
 
 ```bash
-source venv/bin/activate
-python manage.py createsuperuser
+cd apartment-management
+sudo bash update.sh
 ```
+
+`update.sh`:
+
+1. Fetches the latest `main` branch from `origin` (GitHub).
+2. Stops the systemd service (when installed) for a consistent backup.
+3. Backs up `db.sqlite3` (online SQLite backup), `media/`, and `.env` into
+   `backups/update-<timestamp>/`.
+4. Saves local tracked modifications in `git stash` and resets the code to
+   the latest commit. Ignored user data (`db.sqlite3`, `media/`, `.env`,
+   `venv/`, `staticfiles/`) is never touched.
+5. Reinstalls dependencies (offline `wheels/` first), runs `migrate`,
+   `collectstatic`, and `manage.py check`.
+6. Restarts the service. On any failure, the previous code and database are
+   restored automatically.
+
+Options: `--online`, `--offline`, `--branch NAME`, `--no-restart`,
+`--no-backup`, `--help`. Environment overrides: `REMOTE`, `BRANCH`,
+`VENV_DIR`, `BACKUP_DIR`, `SERVICE_NAME`, `RUN_USER`.
+
+Old backups are kept in `backups/` for manual cleanup. They are ignored by
+git and never uploaded to GitHub.
 
 ### Service management
 
@@ -350,6 +408,7 @@ python manage.py createsuperuser
 bash start.sh
 bash stop.sh
 bash restart.sh
+sudo bash update.sh
 sudo systemctl status django_apratment
 sudo journalctl -u django_apratment -f
 ```
@@ -400,8 +459,11 @@ If you add a new static file:
   cp db.sqlite3 backup-$(date +%F).sqlite3
   tar czf media-backup-$(date +%F).tar.gz media/
   ```
+- Update backups: `update.sh` writes local copies to `backups/`, which is
+  ignored by git. Delete old backup folders manually if disk space is limited.
 - **No project data is uploaded to GitHub.** `.gitignore` covers
-  `*.sqlite3`, `*.sqbpro`, `media/`, `staticfiles/`, `*.log`, and `.env`.
+  `*.sqlite3`, `*.sqbpro`, `media/`, `staticfiles/`, `backups/`, `*.log`,
+  and `.env`.
 
 ---
 
@@ -415,6 +477,8 @@ If you add a new static file:
 | Language icon is missing | Enable it on `/settings/`. |
 | English translation is not applied | Run `python manage.py compilemessages` and restart. |
 | Service will not start | Check `sudo journalctl -u django_apratment -n 100`. |
+| PWA install/update prompt is missing | Use HTTPS (or localhost), run `collectstatic`, restart the service, and reload; increase `CACHE_NAME` in `sw.js` after asset changes. |
+| Update fails or is interrupted | `update.sh` restores the previous code/database; inspect the `backups/update-*` folder and re-run with `--online` if pip wheels do not match. |
 
 ---
 
@@ -424,4 +488,6 @@ If you add a new static file:
 - Keep `SECRET_KEY` in `.env`; never commit it.
 - For HTTPS, update `CSRF_TRUSTED_ORIGINS` and security settings.
 - Only `superuser` can access the site settings page.
-- No default user password exists; run `createsuperuser`.
+- The installer creates a default admin (`admin` / `asd+123`); change this
+  password immediately after the first login, or set `ADMIN_PASSWORD` before
+  running `install.sh`.

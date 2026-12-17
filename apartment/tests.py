@@ -564,3 +564,31 @@ class TransactionCreatePostTests(BaseApartmentTestCase):
         self.assertEqual(transaction.monthly_charge_id, charge.id)
         self.assertEqual(transaction.amount, 1000000)
 
+
+class PwaTests(TestCase):
+
+    def test_manifest_is_served_from_root(self):
+        response = self.client.get('/manifest.webmanifest')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('application/manifest+json', response['Content-Type'])
+        data = response.json()
+        self.assertEqual(data['start_url'], '/')
+        self.assertEqual(data['scope'], '/')
+        self.assertEqual(data['display'], 'standalone')
+        self.assertTrue(any(icon['sizes'] == '192x192' for icon in data['icons']))
+        self.assertTrue(any(icon['sizes'] == '512x512' for icon in data['icons']))
+
+    def test_service_worker_is_served_with_root_scope(self):
+        response = self.client.get('/sw.js')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('javascript', response['Content-Type'])
+        self.assertEqual(response['Service-Worker-Allowed'], '/')
+        self.assertIn("request.mode === 'navigate'", response.content.decode())
+
+    def test_login_page_links_pwa_manifest_and_registration(self):
+        response = self.client.get(reverse('apartment:login'))
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode()
+        self.assertIn('/manifest.webmanifest', body)
+        self.assertIn('apartment/js/pwa.js', body)
+

@@ -10,6 +10,9 @@
 #   4) Run migrate and collectstatic
 #   5) Create and start a systemd service (when systemd is available)
 #
+# After installation, update the project safely (keeping all data) with:
+#   bash update.sh            # pulls latest code from GitHub
+#
 # Usage:
 #   bash install.sh                 # full install + systemd service
 #   sudo bash install.sh            # same, with root access
@@ -307,6 +310,10 @@ Service management:
   sudo systemctl status  ${SERVICE_NAME}
   sudo systemctl restart ${SERVICE_NAME}
   sudo journalctl -u ${SERVICE_NAME} -f
+
+Safe update (latest code from GitHub, data preserved):
+  cd "${PROJECT_DIR}"
+  bash update.sh
 
 Default admin login:
   Username: ${ADMIN_USERNAME}

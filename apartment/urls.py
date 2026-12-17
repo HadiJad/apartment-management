@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from .pwa import pwa_manifest, service_worker
 from django.contrib.auth import views as auth_views
 from .views import PasswordChangeView
 
@@ -19,6 +20,13 @@ urlpatterns = [
     # ============================================================
 
     path('', views.home, name='home'),
+
+    # ============================================================
+    # PWA (manifest + service worker at site root)
+    # ============================================================
+
+    path('sw.js', service_worker, name='service_worker'),
+    path('manifest.webmanifest', pwa_manifest, name='pwa_manifest'),
 
     # ============================================================
     # Units

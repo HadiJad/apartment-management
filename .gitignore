@@ -12,4 +12,5 @@ venv/
 env*/
 *.log
 *.pid
+backups/
 .DS_Store
